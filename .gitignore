@@ -1,3 +1,4 @@
 build/
 battle_arena
+walking_figure
 src/*.o

@@ -2,7 +2,6 @@
 
 #include <algorithm>
 
-#include <GL/glew.h>
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>
 
@@ -72,10 +71,8 @@ void Enemy::takeDamage(float amount) {
 }
 
 void Enemy::render() const {
-    if (currentState_ == EnemyState::DEAD) {
-        return;
-    }
-    glDrawArrays(GL_TRIANGLES, 0, 36);
+    // Rendering is handled externally by Game::renderCharacter() so that
+    // both the player and each enemy share the exact same stick-figure body.
 }
 
 void EnemyManager::spawnWave(int count, const glm::vec3& arenaCenter) {
