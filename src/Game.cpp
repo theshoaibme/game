@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace {
 float floorVertices[] = {
@@ -15,6 +17,101 @@ float floorVertices[] = {
      50.0f, 0.0f,  50.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
     -50.0f, 0.0f,  50.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
 };
+
+float cubeVertices[] = {
+    // positions            // normals         // uv
+    -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 1.0f, 1.0f,
+     0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 1.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 0.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,    0.0f,  0.0f, -1.0f, 0.0f, 0.0f,
+
+    -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 0.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 1.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 1.0f, 1.0f,
+     0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 1.0f, 1.0f,
+    -0.5f,  0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 0.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,    0.0f,  0.0f,  1.0f, 0.0f, 0.0f,
+
+    -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f, 1.0f, 0.0f,
+    -0.5f,  0.5f, -0.5f,   -1.0f,  0.0f,  0.0f, 1.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f, 0.0f, 1.0f,
+    -0.5f, -0.5f, -0.5f,   -1.0f,  0.0f,  0.0f, 0.0f, 1.0f,
+    -0.5f, -0.5f,  0.5f,   -1.0f,  0.0f,  0.0f, 0.0f, 0.0f,
+    -0.5f,  0.5f,  0.5f,   -1.0f,  0.0f,  0.0f, 1.0f, 0.0f,
+
+     0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f, 1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,    1.0f,  0.0f,  0.0f, 1.0f, 1.0f,
+     0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f, 0.0f, 1.0f,
+     0.5f, -0.5f, -0.5f,    1.0f,  0.0f,  0.0f, 0.0f, 1.0f,
+     0.5f, -0.5f,  0.5f,    1.0f,  0.0f,  0.0f, 0.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,    1.0f,  0.0f,  0.0f, 1.0f, 0.0f,
+
+    -0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f, 0.0f, 1.0f,
+     0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f, 1.0f, 1.0f,
+     0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f, 1.0f, 0.0f,
+     0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f, 1.0f, 0.0f,
+    -0.5f, -0.5f,  0.5f,    0.0f, -1.0f,  0.0f, 0.0f, 0.0f,
+    -0.5f, -0.5f, -0.5f,    0.0f, -1.0f,  0.0f, 0.0f, 1.0f,
+
+    -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f, 0.0f, 1.0f,
+     0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f, 1.0f, 1.0f,
+     0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f, 1.0f, 0.0f,
+     0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f, 1.0f, 0.0f,
+    -0.5f,  0.5f,  0.5f,    0.0f,  1.0f,  0.0f, 0.0f, 0.0f,
+    -0.5f,  0.5f, -0.5f,    0.0f,  1.0f,  0.0f, 0.0f, 1.0f,
+};
+
+std::vector<float> buildSphereVertices(int stacks, int slices) {
+    std::vector<float> out;
+    out.reserve(static_cast<size_t>(stacks * slices * 6 * 8));
+
+    auto appendVertex = [&out](float x, float y, float z, float u, float v) {
+        out.push_back(x);
+        out.push_back(y);
+        out.push_back(z);
+        out.push_back(x);
+        out.push_back(y);
+        out.push_back(z);
+        out.push_back(u);
+        out.push_back(v);
+    };
+
+    for (int i = 0; i < stacks; ++i) {
+        const float v0 = static_cast<float>(i) / static_cast<float>(stacks);
+        const float v1 = static_cast<float>(i + 1) / static_cast<float>(stacks);
+        const float p0 = glm::pi<float>() * (v0 - 0.5f);
+        const float p1 = glm::pi<float>() * (v1 - 0.5f);
+
+        const float y0 = std::sin(p0);
+        const float y1 = std::sin(p1);
+        const float r0 = std::cos(p0);
+        const float r1 = std::cos(p1);
+
+        for (int j = 0; j < slices; ++j) {
+            const float u0 = static_cast<float>(j) / static_cast<float>(slices);
+            const float u1 = static_cast<float>(j + 1) / static_cast<float>(slices);
+            const float t0 = glm::two_pi<float>() * u0;
+            const float t1 = glm::two_pi<float>() * u1;
+
+            const glm::vec3 a(r0 * std::cos(t0), y0, r0 * std::sin(t0));
+            const glm::vec3 b(r1 * std::cos(t0), y1, r1 * std::sin(t0));
+            const glm::vec3 c(r1 * std::cos(t1), y1, r1 * std::sin(t1));
+            const glm::vec3 d(r0 * std::cos(t1), y0, r0 * std::sin(t1));
+
+            appendVertex(a.x, a.y, a.z, u0, v0);
+            appendVertex(b.x, b.y, b.z, u0, v1);
+            appendVertex(c.x, c.y, c.z, u1, v1);
+
+            appendVertex(a.x, a.y, a.z, u0, v0);
+            appendVertex(c.x, c.y, c.z, u1, v1);
+            appendVertex(d.x, d.y, d.z, u1, v0);
+        }
+    }
+
+    return out;
+}
 }
 
 bool Game::init() {
@@ -43,6 +140,37 @@ bool Game::init() {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glGenVertexArrays(1, &characterCubeVAO_);
+    glGenBuffers(1, &characterCubeVBO_);
+    glBindVertexArray(characterCubeVAO_);
+    glBindBuffer(GL_ARRAY_BUFFER, characterCubeVBO_);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(cubeVertices), cubeVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
+    glBindVertexArray(0);
+
+    const std::vector<float> sphereVertices = buildSphereVertices(14, 20);
+    characterSphereVertexCount_ = static_cast<GLsizei>(sphereVertices.size() / 8);
+    glGenVertexArrays(1, &characterSphereVAO_);
+    glGenBuffers(1, &characterSphereVBO_);
+    glBindVertexArray(characterSphereVAO_);
+    glBindBuffer(GL_ARRAY_BUFFER, characterSphereVBO_);
+    glBufferData(GL_ARRAY_BUFFER,
+                 static_cast<GLsizeiptr>(sphereVertices.size() * sizeof(float)),
+                 sphereVertices.data(),
+                 GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(0));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
+    glBindVertexArray(0);
 
     if (!worldShader_.loadFromFile("shaders/vertex.glsl", "shaders/fragment.glsl")) {
         std::cerr << "Failed to load shaders" << std::endl;
@@ -122,6 +250,23 @@ void Game::shutdown() {
         glDeleteTextures(1, &whiteTexture_);
         whiteTexture_ = 0;
     }
+    if (characterCubeVBO_ != 0) {
+        glDeleteBuffers(1, &characterCubeVBO_);
+        characterCubeVBO_ = 0;
+    }
+    if (characterCubeVAO_ != 0) {
+        glDeleteVertexArrays(1, &characterCubeVAO_);
+        characterCubeVAO_ = 0;
+    }
+    if (characterSphereVBO_ != 0) {
+        glDeleteBuffers(1, &characterSphereVBO_);
+        characterSphereVBO_ = 0;
+    }
+    if (characterSphereVAO_ != 0) {
+        glDeleteVertexArrays(1, &characterSphereVAO_);
+        characterSphereVAO_ = 0;
+    }
+    characterSphereVertexCount_ = 0;
 
     initialized_ = false;
 }
@@ -270,6 +415,168 @@ void Game::fireBossVolley() {
     combat_.fireMissile(boss_.position + glm::vec3(0.0f, 2.0f, 0.0f), glm::normalize(baseDir - side * 0.2f));
 }
 
+void Game::drawCharacterSegment(const glm::mat4& root,
+                                const glm::vec3& a,
+                                const glm::vec3& b,
+                                float thickness,
+                                const glm::vec3& color) {
+    const glm::vec3 dir = b - a;
+    const float len = glm::length(dir);
+    if (len < 1e-4f || characterCubeVAO_ == 0) {
+        return;
+    }
+
+    const glm::vec3 dirN = dir / len;
+    const glm::vec3 up(0.0f, 1.0f, 0.0f);
+    const float dotVal = glm::clamp(glm::dot(up, dirN), -1.0f, 1.0f);
+    const glm::vec3 axis = glm::cross(up, dirN);
+
+    glm::mat4 rotation(1.0f);
+    const float axisLen = glm::length(axis);
+    if (axisLen > 1e-4f) {
+        const float angle = std::acos(dotVal);
+        rotation = glm::rotate(glm::mat4(1.0f), angle, axis / axisLen);
+    } else if (dotVal < 0.0f) {
+        rotation = glm::rotate(glm::mat4(1.0f), glm::pi<float>(), glm::vec3(1.0f, 0.0f, 0.0f));
+    }
+
+    const glm::vec3 mid = (a + b) * 0.5f;
+    glm::mat4 model = root;
+    model = glm::translate(model, mid);
+    model *= rotation;
+    model = glm::scale(model, glm::vec3(thickness, len, thickness));
+
+    worldShader_.setMat4("model", model);
+    worldShader_.setVec3("objectColor", color);
+    glBindVertexArray(characterCubeVAO_);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+    glBindVertexArray(0);
+}
+
+void Game::drawCharacterSphere(const glm::mat4& root,
+                               const glm::vec3& center,
+                               float radius,
+                               const glm::vec3& color) {
+    if (characterSphereVAO_ == 0 || characterSphereVertexCount_ <= 0) {
+        return;
+    }
+
+    glm::mat4 model = root;
+    model = glm::translate(model, center);
+    model = glm::scale(model, glm::vec3(radius));
+
+    worldShader_.setMat4("model", model);
+    worldShader_.setVec3("objectColor", color);
+    glBindVertexArray(characterSphereVAO_);
+    glDrawArrays(GL_TRIANGLES, 0, characterSphereVertexCount_);
+    glBindVertexArray(0);
+}
+
+void Game::renderCharacter(const glm::vec3& worldPos,
+                           float phase,
+                           float yawRadians,
+                           const glm::vec3& frontColor,
+                           const glm::vec3& backColor) {
+    const float limbW = 0.11f;
+    const float hipY = 0.70f;
+    const float shY = 1.10f;
+    const float neckY = 1.20f;
+    const float headY = 1.38f;
+    const float headR = 0.14f;
+
+    const float lean = std::sin(phase * 2.0f) * 0.03f;
+    const float hipX = lean;
+    const float shX = lean * 0.5f;
+
+    const float maxLegAngle = 0.65f;
+    const float legL = std::sin(phase) * maxLegAngle;
+    const float legR = std::sin(phase + glm::pi<float>()) * maxLegAngle;
+    const float kneeBend = 0.35f;
+
+    const float maxArmAngle = 0.50f;
+    const float armL = std::sin(phase + glm::pi<float>()) * maxArmAngle;
+    const float armR = std::sin(phase) * maxArmAngle;
+
+    glm::mat4 root(1.0f);
+    root = glm::translate(root, worldPos);
+    root = glm::rotate(root, yawRadians, glm::vec3(0.0f, 1.0f, 0.0f));
+
+    drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(shX, shY, 0.0f), limbW, frontColor);
+    drawCharacterSegment(root,
+                         glm::vec3(shX, shY, 0.0f),
+                         glm::vec3(shX, neckY, 0.0f),
+                         limbW * 0.7f,
+                         frontColor);
+    drawCharacterSphere(root, glm::vec3(shX, headY, 0.0f), headR, frontColor);
+
+    const float thighLen = 0.40f;
+    const float shinLen = 0.35f;
+
+    {
+        const float tx = hipX + std::sin(legL) * thighLen;
+        const float ty = hipY - std::cos(legL) * thighLen;
+
+        const float kDir = (legL > 0.0f) ? -1.0f : 1.0f;
+        const float kAngle = legL + kDir * kneeBend * std::fabs(std::sin(phase));
+        const float fx = tx + std::sin(kAngle) * shinLen;
+        const float fy = ty - std::cos(kAngle) * shinLen;
+
+        drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW, backColor);
+        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(fx, fy, 0.0f), limbW * 0.85f, backColor);
+        drawCharacterSegment(root,
+                             glm::vec3(fx, fy, 0.0f),
+                             glm::vec3(fx + std::cos(kAngle) * 0.12f, fy - std::sin(kAngle) * 0.04f, 0.0f),
+                             limbW * 0.7f,
+                             backColor);
+    }
+
+    {
+        const float tx = hipX + std::sin(legR) * thighLen;
+        const float ty = hipY - std::cos(legR) * thighLen;
+
+        const float kDir = (legR > 0.0f) ? -1.0f : 1.0f;
+        const float kAngle = legR + kDir * kneeBend * std::fabs(std::sin(phase + glm::pi<float>()));
+        const float fx = tx + std::sin(kAngle) * shinLen;
+        const float fy = ty - std::cos(kAngle) * shinLen;
+
+        drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW, frontColor);
+        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(fx, fy, 0.0f), limbW * 0.85f, frontColor);
+        drawCharacterSegment(root,
+                             glm::vec3(fx, fy, 0.0f),
+                             glm::vec3(fx + std::cos(kAngle) * 0.12f, fy - std::sin(kAngle) * 0.04f, 0.0f),
+                             limbW * 0.7f,
+                             frontColor);
+    }
+
+    const float shoulderW = 0.12f;
+    const float upperLen = 0.32f;
+    const float lowerLen = 0.28f;
+
+    {
+        const float sx = shX - shoulderW;
+        const float tx = sx + std::sin(armL) * upperLen;
+        const float ty = shY - std::cos(armL) * upperLen;
+        const float kDir = (armL > 0.0f) ? 1.0f : -1.0f;
+        const float elbowA = armL + kDir * 0.4f * std::fabs(std::sin(phase + glm::pi<float>()));
+        const float ex = tx + std::sin(elbowA) * lowerLen;
+        const float ey = ty - std::cos(elbowA) * lowerLen;
+        drawCharacterSegment(root, glm::vec3(sx, shY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW * 0.85f, backColor);
+        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(ex, ey, 0.0f), limbW * 0.75f, backColor);
+    }
+
+    {
+        const float sx = shX + shoulderW;
+        const float tx = sx + std::sin(armR) * upperLen;
+        const float ty = shY - std::cos(armR) * upperLen;
+        const float kDir = (armR > 0.0f) ? 1.0f : -1.0f;
+        const float elbowA = armR + kDir * 0.4f * std::fabs(std::sin(phase));
+        const float ex = tx + std::sin(elbowA) * lowerLen;
+        const float ey = ty - std::cos(elbowA) * lowerLen;
+        drawCharacterSegment(root, glm::vec3(sx, shY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW * 0.85f, frontColor);
+        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(ex, ey, 0.0f), limbW * 0.75f, frontColor);
+    }
+}
+
 void Game::renderWorld() {
     worldShader_.use();
 
@@ -303,15 +610,43 @@ void Game::renderWorld() {
     worldShader_.setInt("diffuseTex", 0);
 
     glm::mat4 model(1.0f);
+    worldShader_.setVec3("objectColor", glm::vec3(0.28f, 0.35f, 0.30f));
     worldShader_.setMat4("model", model);
     glBindVertexArray(floorVAO_);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
 
+    const glm::vec3 playerPos = player_.getPosition();
+    const glm::vec3 playerVel = player_.getVelocity();
+    const float playerSpeed = std::sqrt(playerVel.x * playerVel.x + playerVel.z * playerVel.z);
+    const bool playerMoving = playerSpeed > 0.1f;
+    float playerYaw = 0.0f;
+    if (playerMoving) {
+        playerYaw = std::atan2(playerVel.x, playerVel.z);
+    }
+    renderCharacter(playerPos,
+                    playerMoving ? gameTime_ * 6.0f : 0.0f,
+                    playerYaw,
+                    glm::vec3(0.08f, 0.08f, 0.09f),
+                    glm::vec3(0.25f, 0.25f, 0.26f));
+
+    int enemyIndex = 0;
     for (const Enemy& enemy : enemies_.enemies()) {
-        (void)enemy;
+        const glm::vec3 toPlayer = playerPos - enemy.getPosition();
+        float enemyYaw = 0.0f;
+        if (glm::length(toPlayer) > 0.001f) {
+            enemyYaw = std::atan2(toPlayer.x, toPlayer.z);
+        }
+        const float enemyPhase = gameTime_ * 4.5f + static_cast<float>(enemyIndex) * 0.7f;
+        renderCharacter(enemy.getPosition(),
+                        enemyPhase,
+                        enemyYaw,
+                        glm::vec3(0.35f, 0.08f, 0.08f),
+                        glm::vec3(0.55f, 0.15f, 0.15f));
+        ++enemyIndex;
     }
 
+    worldShader_.setVec3("objectColor", glm::vec3(0.85f, 0.65f, 0.20f));
     for (const Missile& m : combat_.missiles()) {
         m.render();
     }
