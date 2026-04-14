@@ -1,0 +1,3 @@
+build/
+battle_arena
+src/*.o
