@@ -6,7 +6,6 @@
 #include <vector>
 
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 namespace {
 float floorVertices[] = {
@@ -451,6 +450,10 @@ void Game::drawCharacterSegment(const glm::mat4& root,
     glBindVertexArray(characterCubeVAO_);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
+
+    // Rounded caps to keep the silhouette close to the 2D reference figure.
+    drawCharacterSphere(root, a, thickness * 0.5f, color);
+    drawCharacterSphere(root, b, thickness * 0.5f, color);
 }
 
 void Game::drawCharacterSphere(const glm::mat4& root,
@@ -477,7 +480,7 @@ void Game::renderCharacter(const glm::vec3& worldPos,
                            float yawRadians,
                            const glm::vec3& frontColor,
                            const glm::vec3& backColor) {
-    const float limbW = 0.11f;
+    const float limbW = 0.055f;
     const float hipY = 0.70f;
     const float shY = 1.10f;
     const float neckY = 1.20f;
@@ -627,8 +630,8 @@ void Game::renderWorld() {
     renderCharacter(playerPos,
                     playerMoving ? gameTime_ * 6.0f : 0.0f,
                     playerYaw,
-                    glm::vec3(0.08f, 0.08f, 0.09f),
-                    glm::vec3(0.25f, 0.25f, 0.26f));
+                    glm::vec3(0.10f, 0.10f, 0.10f),
+                    glm::vec3(0.30f, 0.30f, 0.30f));
 
     int enemyIndex = 0;
     for (const Enemy& enemy : enemies_.enemies()) {
@@ -641,8 +644,8 @@ void Game::renderWorld() {
         renderCharacter(enemy.getPosition(),
                         enemyPhase,
                         enemyYaw,
-                        glm::vec3(0.35f, 0.08f, 0.08f),
-                        glm::vec3(0.55f, 0.15f, 0.15f));
+                        glm::vec3(0.10f, 0.10f, 0.10f),
+                        glm::vec3(0.30f, 0.30f, 0.30f));
         ++enemyIndex;
     }
 
