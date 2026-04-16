@@ -8,21 +8,42 @@ void HUD::init(GLuint uiAtlas) {
 }
 
 void HUD::draw(SpriteBatcher& batcher, int health, int coins, float gameTime) {
-    // 0. Draw Decorative Border
-    drawPanel(batcher, 0.05f, 0.95f, 0.4f, 0.05f);
-
-    // 1. Draw Title
+    // 1. Draw Title (PIXEL PEAK DESCENT) - Top Left
     std::string title = LocalizationManager::getInstance().get("title");
-    drawString(batcher, 0.05f, 0.95f, title, 1.2f);
+    drawString(batcher, 0.02f, 0.96f, title, 1.0f);
 
     // 2. Separated Heart Component (with 100% accurate shaking)
     drawHearts(batcher, health, gameTime);
 
     // 3. Separated Coin Component (with 100% accurate spinning)
     drawCoins(batcher, coins, gameTime);
+
+    // 4. Separated Armor Component (Equipment Slots)
+    drawArmor(batcher);
 }
 
-void HUD::drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h) {
+void HUD::drawArmor(SpriteBatcher& batcher) {
+    float x = 0.9f;
+    float yStart = 0.9f;
+    float spacing = 0.08f;
+    
+    ArmorComponent armor;
+    float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+
+    // Helmet
+    float uvH[4] = {armor.uvHelmet.x, armor.uvHelmet.y, armor.uvHelmet.z, armor.uvHelmet.w};
+    batcher.draw(atlas_, math::Vec3(x, yStart, 0), math::Vec2(0.06f, 0.06f), 0.0f, color, uvH);
+
+    // Chest
+    float uvC[4] = {armor.uvChest.x, armor.uvChest.y, armor.uvChest.z, armor.uvChest.w};
+    batcher.draw(atlas_, math::Vec3(x, yStart - spacing, 0), math::Vec2(0.06f, 0.06f), 0.0f, color, uvC);
+
+    // Boots
+    float uvB[4] = {armor.uvBoots.x, armor.uvBoots.y, armor.uvBoots.z, armor.uvBoots.w};
+    batcher.draw(atlas_, math::Vec3(x, yStart - 2 * spacing, 0), math::Vec2(0.06f, 0.06f), 0.0f, color, uvB);
+}
+
+void HUD::drawPanel(SpriteBatcher& /*batcher*/, float /*x*/, float /*y*/, float /*w*/, float /*h*/) {
     // TODO: Draw border corners from atlas Row 5
 }
 

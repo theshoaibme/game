@@ -14,6 +14,8 @@ SRC = $(SRC_DIR)/main.cpp \
       $(SRC_DIR)/SpriteBatcher.cpp \
       $(SRC_DIR)/SkeletonSystem.cpp \
       $(SRC_DIR)/AnimationSystem.cpp \
+      $(SRC_DIR)/ParallaxSystem.cpp \
+      $(SRC_DIR)/StageRenderer.cpp \
       $(SRC_DIR)/HUD.cpp
 
 OBJ = $(SRC:.cpp=.o)

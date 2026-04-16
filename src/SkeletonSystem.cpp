@@ -1,4 +1,4 @@
-#include "SkeletonSystem.h"
+#include "../include/SkeletonSystem.h"
 #include <iostream>
 
 void SkeletonSystem::update(ECSCoordinator& ecs, Entity entity) {
@@ -41,17 +41,11 @@ void SkeletonSystem::setupHumanoid(SkeletonComponent& skel) {
     skel.bones.clear();
     
     // 0: Hips (Root)
-    skel.bones.push_back({-1, {0, 0, 0}, {0, 0, 0}, 0.5f});
-    // 1: Torso (Child of Hips)
-    skel.bones.push_back({0, {0, 0.5f, 0}, {0, 0, 0}, 0.8f});
-    // 2: Head (Child of Torso)
-    skel.bones.push_back({1, {0, 0.4f, 0}, {0, 0, 0}, 0.4f});
-    // 3: Left Arm
-    skel.bones.push_back({1, {-0.4f, 0, 0}, {0, 0, 45.0f}, 0.6f});
-    // 4: Right Arm
-    skel.bones.push_back({1, {0.4f, 0, 0}, {0, 0, -45.0f}, 0.6f});
-    // 5: Left Leg
-    skel.bones.push_back({0, {-0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f});
-    // 6: Right Leg
-    skel.bones.push_back({0, {0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f});
+    skel.bones.push_back({-1, {0, 0, 0}, {0, 0, 0}, 0.5f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({0, {0, 0.5f, 0}, {0, 0, 0}, 0.8f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({1, {0, 0.4f, 0}, {0, 0, 0}, 0.4f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({1, {-0.4f, 0, 0}, {0, 0, 45.0f}, 0.6f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({1, {0.4f, 0, 0}, {0, 0, -45.0f}, 0.6f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({0, {-0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f, {0,0,0}, math::Mat4::identity()});
+    skel.bones.push_back({0, {0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f, {0,0,0}, math::Mat4::identity()});
 }

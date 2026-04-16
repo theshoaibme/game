@@ -12,6 +12,7 @@ public:
     math::Mat4 getProjectionMatrix(float aspectRatio) const;
 
     math::Vec3 getPosition() const { return position_; }
+    void setPosition(const math::Vec3& pos) { position_ = pos; }
 
 private:
     math::Vec3 position_;

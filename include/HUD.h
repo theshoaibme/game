@@ -16,8 +16,14 @@ struct HeartComponent {
 };
 
 struct CoinComponent {
-    math::Vec4 uv = {0.0f, 0.12f, 0.11f, 0.11f};
+    math::Vec4 uv = {0.0f, 1.0f - 0.23f, 0.11f, 0.11f};
     int currentFrame = 0;
+};
+
+struct ArmorComponent {
+    math::Vec4 uvHelmet = {0.0f, 1.0f - 0.35f, 0.11f, 0.11f};
+    math::Vec4 uvChest = {0.12f, 1.0f - 0.35f, 0.11f, 0.11f};
+    math::Vec4 uvBoots = {0.24f, 1.0f - 0.35f, 0.11f, 0.11f};
 };
 
 class HUD {
@@ -29,6 +35,7 @@ private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);
     void drawHearts(SpriteBatcher& batcher, int health, float time);
     void drawCoins(SpriteBatcher& batcher, int coins, float time);
+    void drawArmor(SpriteBatcher& batcher);
     void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
 
     GLuint atlas_ = 0;

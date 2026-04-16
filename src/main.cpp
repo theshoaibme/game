@@ -32,14 +32,14 @@ void reshape(int w, int h) {
     // Camera aspect ratio update logic will go here
 }
 
-void keyboard(unsigned char key, int x, int y) {
+void keyboard(unsigned char key, int /*x*/, int /*y*/) {
     if (key == 27) { // ESC
         exit(0);
     }
     gGame.handleInput(key, 1); // 1 for Press
 }
 
-void keyboardUp(unsigned char key, int x, int y) {
+void keyboardUp(unsigned char key, int /*x*/, int /*y*/) {
     gGame.handleInput(key, 0); // 0 for Release
 }
 

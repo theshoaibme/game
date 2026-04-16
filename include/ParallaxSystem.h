@@ -1,0 +1,16 @@
+#pragma once
+
+#include <GL/glut.h>
+#include <vector>
+#include "SpriteBatcher.h"
+#include "CustomMath.h"
+
+class ParallaxSystem {
+public:
+    void init(GLuint farTexture, GLuint nearTexture);
+    void draw(SpriteBatcher& batcher, const math::Vec3& camPos);
+
+private:
+    GLuint farTex_ = 0;
+    GLuint nearTex_ = 0;
+};

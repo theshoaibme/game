@@ -12,6 +12,8 @@
 #include "AnimationSystem.h"
 #include "SkeletonSystem.h"
 #include "CustomMath.h"
+#include "ParallaxSystem.h"
+#include "StageRenderer.h"
 
 class Game {
 public:
@@ -36,6 +38,8 @@ private:
     SpriteBatcher spriteRenderer_;
     AnimationSystem animSystem_;
     SkeletonSystem skelSystem_;
+    ParallaxSystem parallaxSystem_;
+    StageRenderer stageRenderer_;
     
     Camera camera_;
     Entity player_;

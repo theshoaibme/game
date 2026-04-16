@@ -26,6 +26,12 @@ struct SpriteComponent {
     float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 };
 
+struct CombatComponent {
+    bool isAttacking = false;
+    float attackTimer = 0.0f;
+    float attackDuration = 0.4f;
+};
+
 struct SkeletonComponent {
     struct Bone {
         int parent = -1;
@@ -46,17 +52,19 @@ public:
     
     template<typename T>
     void addComponent(Entity entity, T component) {
+        (void)entity; (void)component;
         // Simple mock storage for refactor
     }
     
     template<typename T>
     T& getComponent(Entity entity) {
+        (void)entity;
         static T dummy;
         return dummy; 
     }
     
     template<typename T>
-    bool hasComponent(Entity entity) { return true; }
+    bool hasComponent(Entity entity) { (void)entity; return true; }
 
 private:
     Entity nextEntity_ = 0;
