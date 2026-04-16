@@ -10,7 +10,7 @@ namespace {
     HUD gHud;
 }
 
-Game::Game() : camera_(math::Vec3(0.0f, 0.5f, 5.0f)) {}
+Game::Game() : camera_(math::Vec3(0.0f, 0.5f, 34.0f)) {}
 Game::~Game() {}
 
 bool Game::init() {
@@ -127,7 +127,7 @@ void Game::render() {
 void Game::renderWorld() {
     mainShader_->use();
     
-    math::Mat4 projection = math::Mat4::perspective(45.0f, 1280.0f/720.0f, 0.1f, 100.0f);
+    math::Mat4 projection = math::Mat4::perspective(130.0f, 16.0f/9.0f, 0.1f, 100.0f);
     math::Vec3 camPos = camera_.getPosition();
     math::Mat4 view = math::Mat4::lookAt(camPos, math::Vec3(camPos.x, camPos.y, 0.0f), math::Vec3(0, 1, 0));
     

@@ -18,12 +18,13 @@ void ParallaxSystem::draw(SpriteBatcher& batcher, const math::Vec3& camPos) {
     // Uses Mode 3 - direct texture, no chroma-keying, no UV math
     // The background_final.png is a purpose-built 1280x720 pixel art scene
     // that exactly matches the reference image composition.
+    // No parallax on background - background stays static while clouds move only
     // =========================================================================
     batcher.setMode(3); // Background texture mode (no chroma-key)
     
     // The background quad is large enough to always fill the screen.
-    // Parallax factor ~0.3 makes it scroll very slowly relative to camera
-    float bgX = camPos.x * 0.3f;
+    // Background is static (no parallax) - only clouds move
+    float bgX = 0.0f;
     batcher.draw(bgTex_, math::Vec3(bgX, 0.0f, -20.0f), math::Vec2(50.0f, 30.0f), 0.0f, color, fullUV);
     
     // =========================================================================

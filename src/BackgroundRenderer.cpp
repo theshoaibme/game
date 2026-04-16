@@ -27,11 +27,8 @@ bool BackgroundRenderer::init(const char* backgroundTexture) {
 
 void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPos) {
     if (!initialized_ || bgTexture_ == 0) {
-        std::cerr << "[BackgroundRenderer] Not initialized or texture is 0" << std::endl;
         return;
     }
-
-    std::cout << "[BackgroundRenderer] Drawing background at camera pos: (" << cameraPos.x << ", " << cameraPos.y << ")" << std::endl;
 
     // Set shader mode to 3 (Background texture without chroma-key)
     batcher.setMode(3);
@@ -42,28 +39,26 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
     float parallaxOffsetY = cameraPos.y * parallaxScale_;
     
     // Calculate appropriate background size for the viewport
-    // With perspective at z=0 and camera at z=5, FOV=45 degrees
+    // With perspective at z=0 and camera at z=34, FOV=130 degrees
     const float PI = 3.14159265f;
-    const float FOV = PI / 4.0f;  // 45 degrees
-    const float CAMERA_Z = 5.0f;
-    const float ASPECT_RATIO = 1280.0f / 720.0f;
+    const float FOV = 130.0f * (PI / 180.0f);  // 130 degrees in radians
+    const float CAMERA_Z = 34.0f;
+    const float ASPECT_RATIO = 16.0f / 9.0f;
     
     float viewHeight = 2.0f * CAMERA_Z * std::tan(FOV / 2.0f);
     float viewWidth = viewHeight * ASPECT_RATIO;
-    
-    std::cout << "[BackgroundRenderer] View dimensions: " << viewWidth << " x " << viewHeight << std::endl;
     
     // Color white for no tinting
     float bgColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
     
     // Draw background quad positioned at the parallax-offset position
-    // The background should be large enough to fill the screen
+    // Size exactly matches viewport for clean 16:9 framing
     math::Vec3 bgPos(parallaxOffsetX, parallaxOffsetY, 0.0f);
-    batcher.draw(bgTexture_, bgPos, math::Vec2(viewWidth * 1.2f, viewHeight * 1.2f), 
+    batcher.draw(bgTexture_, bgPos, math::Vec2(viewWidth, viewHeight), 
                 0.0f, bgColor, uvRect);
     
-    std::cout << "[BackgroundRenderer] Drew background at: (" << bgPos.x << ", " << bgPos.y << ")" << std::endl;
+
     
     // Restore mode to 0 (default sprite mode)
     batcher.setMode(0);
