@@ -26,15 +26,10 @@ static const int WIN_H = 520;
 
 // ─── ফিজিক্স এবং গেম স্টেট ─────────────────────────────────────────────────────
 static float charX     = 0.0f;
-static float charY     = 0.0f;   // মাটি থেকে উচ্চতা
-static float velY      = 0.0f;    // উলম্ব গতিবেগ
-static bool  onGround  = true;   // মাটিতে আছে কি না
 static bool  moving    = false;   // হাঁটছে কি না
 static int   dir       = 1;       // দিক: +1 ডান, -1 বাম
 static float phase     = 0.0f;   // হাঁটার চক্র (0..2π)
 
-static const float GRAVITY    = 22.0f;   // অভিকর্ষজ বল
-static const float JUMP_FORCE = 9.5f;    // লাফানোর শক্তি
 static const float WALK_SPEED = 1.8f;    // হাঁটার গতি
 static const float WALK_RATE  = 5.0f;    // অ্যানিমেশন রেট
 
@@ -232,9 +227,8 @@ static void display() {
     }
 
     // ছায়া (Shadow)
-    float airFrac = fminf(charY / 2.0f, 1.0f);
-    float shadowW = 0.12f * (1.0f - airFrac * 0.5f);
-    setColor(0.0f, 0.0f, 0.0f, 0.15f * (1.0f - airFrac * 0.5f));
+    const float shadowW = 0.12f;
+    setColor(0.0f, 0.0f, 0.0f, 0.15f);
     glBegin(GL_TRIANGLE_FAN);
     glVertex2f(0.0f, -0.06f);
     for (int i = 0; i <= 24; ++i) {
@@ -245,14 +239,13 @@ static void display() {
 
     // চরিত্র অঙ্কন (Character)
     glPushMatrix();
-    glTranslatef(0.0f, charY, 0.0f);
     glScalef((float)dir, 1.0f, 1.0f);
-    drawFigure(phase, airFrac);
+    drawFigure(phase, 0.0f);
     glPopMatrix();
 
     // HUD - স্ক্রিনে টেক্সট প্রদর্শন
     {
-        const char* info = "ARROW: walk   SPACE: jump   ESC: quit";
+        const char* info = "ARROW: walk   ESC: quit";
         int ww = glutGet(GLUT_WINDOW_WIDTH);
         int wh = glutGet(GLUT_WINDOW_HEIGHT);
         
@@ -286,18 +279,7 @@ static void timer(int) {
     if (keyLeft)  { dir = -1; charX -= WALK_SPEED * dt; }
     if (keyRight) { dir =  1; charX += WALK_SPEED * dt; }
 
-    if (moving || !onGround) phase += WALK_RATE * dt;
-
-    // গ্র্যাভিটি এবং লাফানো
-    if (!onGround) {
-        velY -= GRAVITY * dt;
-        charY += velY * dt;
-        if (charY <= 0.0f) {
-            charY = 0.0f;
-            velY  = 0.0f;
-            onGround = true;
-        }
-    }
+    if (moving) phase += WALK_RATE * dt;
 
     glutPostRedisplay();
     glutTimerFunc(16, timer, 0);
@@ -315,10 +297,6 @@ static void specialUp(int key, int, int) {
 }
 
 static void keyDown(unsigned char key, int, int) {
-    if (key == ' ' && onGround) {
-        velY = JUMP_FORCE;
-        onGround = false;
-    }
     if (key == 27) exit(0);
 }
 
