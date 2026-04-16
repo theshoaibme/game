@@ -21,6 +21,10 @@ add_executable(battle_arena
     src/Collision.cpp
     src/ShaderProgram.cpp
     src/AudioManager.cpp
+    src/ResourceManager.cpp
+    src/SpriteBatcher.cpp
+    src/SkeletonSystem.cpp
+    src/AnimationSystem.cpp
 )
 
 target_include_directories(battle_arena PRIVATE include)
