@@ -12,8 +12,7 @@
 #include "Combat.h"
 #include "Enemy.h"
 #include "ParticleSystem.h"
-#include "Player.h"
-#include "ShaderProgram.h"
+#include "AnimationSystem.h"
 
 enum class GameState {
     MENU,
@@ -51,20 +50,9 @@ private:
     void onWaveClear();
     void fireBossVolley();
 
-    void renderCharacter(const glm::vec3& worldPos,
-                         float phase,
-                         float yawRadians,
-                         const glm::vec3& frontColor,
-                         const glm::vec3& backColor);
-    void drawCharacterSegment(const glm::mat4& root,
-                              const glm::vec3& a,
-                              const glm::vec3& b,
-                              float thickness,
-                              const glm::vec3& color);
-    void drawCharacterSphere(const glm::mat4& root,
-                             const glm::vec3& center,
-                             float radius,
-                             const glm::vec3& color);
+    // Sprite-based rendering helpers
+    void renderEntities();
+    void renderParticles();
 
     void renderWorld();
     void renderHUD();
@@ -73,14 +61,23 @@ private:
 
     GameState gameState_ = GameState::MENU;
 
-    Player player_;
+    Player player_; // Keeping for now, will refactor to Entity later
     Camera camera_;
     CombatManager combat_;
     ParticleSystem particles_;
     EnemyManager enemies_;
     CollisionManager collisions_;
     AudioManager audio_;
-    ShaderProgram worldShader_;
+    
+    // ECS Systems
+    ECSCoordinator ecs_;
+    AnimationSystem animSystem_;
+    SkeletonSystem skelSystem_;
+    std::vector<Entity> entities_;
+    Entity playerEntity_;
+
+    SpriteBatcher spriteRenderer_;
+    GLuint spriteShader_ = 0;
 
     BossData boss_;
 
@@ -92,11 +89,6 @@ private:
     GLuint floorVAO_ = 0;
     GLuint floorVBO_ = 0;
     GLuint whiteTexture_ = 0;
-    GLuint characterCubeVAO_ = 0;
-    GLuint characterCubeVBO_ = 0;
-    GLuint characterSphereVAO_ = 0;
-    GLuint characterSphereVBO_ = 0;
-    GLsizei characterSphereVertexCount_ = 0;
 
     ALuint bgmBuffer_ = 0;
     ALuint missileBuffer_ = 0;

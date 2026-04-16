@@ -12,7 +12,11 @@ SRC := \
 	src/Enemy.cpp \
 	src/Collision.cpp \
 	src/ShaderProgram.cpp \
-	src/AudioManager.cpp
+	src/AudioManager.cpp \
+	src/ResourceManager.cpp \
+	src/SpriteBatcher.cpp \
+	src/SkeletonSystem.cpp \
+	src/AnimationSystem.cpp
 OBJ := $(SRC:.cpp=.o)
 TARGET := battle_arena
 

@@ -120,6 +120,7 @@ bool Game::init() {
 
     keyState_.fill(false);
 
+    // Initial floor setup (for 2.5D base)
     glGenVertexArrays(1, &floorVAO_);
     glGenBuffers(1, &floorVBO_);
     glBindVertexArray(floorVAO_);
@@ -133,48 +134,16 @@ bool Game::init() {
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
     glBindVertexArray(0);
 
-    glGenTextures(1, &whiteTexture_);
-    glBindTexture(GL_TEXTURE_2D, whiteTexture_);
-    const unsigned char pixel[] = {255, 255, 255, 255};
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // Load shaders via ResourceManager
+    ResourceManager::getInstance().loadShader("shaders/vertex.glsl", "shaders/fragment.glsl", "world");
+    ResourceManager::getInstance().loadShader("shaders/sprite_vertex.glsl", "shaders/sprite_fragment.glsl", "sprite");
+    
+    spriteShader_ = ResourceManager::getInstance().getShader("sprite");
 
-    glGenVertexArrays(1, &characterCubeVAO_);
-    glGenBuffers(1, &characterCubeVBO_);
-    glBindVertexArray(characterCubeVAO_);
-    glBindBuffer(GL_ARRAY_BUFFER, characterCubeVBO_);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cubeVertices), cubeVertices, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(0));
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
-    glBindVertexArray(0);
-
-    const std::vector<float> sphereVertices = buildSphereVertices(14, 20);
-    characterSphereVertexCount_ = static_cast<GLsizei>(sphereVertices.size() / 8);
-    glGenVertexArrays(1, &characterSphereVAO_);
-    glGenBuffers(1, &characterSphereVBO_);
-    glBindVertexArray(characterSphereVAO_);
-    glBindBuffer(GL_ARRAY_BUFFER, characterSphereVBO_);
-    glBufferData(GL_ARRAY_BUFFER,
-                 static_cast<GLsizeiptr>(sphereVertices.size() * sizeof(float)),
-                 sphereVertices.data(),
-                 GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(0));
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
-    glBindVertexArray(0);
-
-    if (!worldShader_.loadFromFile("shaders/vertex.glsl", "shaders/fragment.glsl")) {
-        std::cerr << "Failed to load shaders" << std::endl;
-        return false;
-    }
+    // Load initial textures (placeholders)
+    whiteTexture_ = ResourceManager::getInstance().loadTexture("assets/textures/white.png", "white");
+    ResourceManager::getInstance().loadTexture("assets/textures/player_idle.png", "player");
+    ResourceManager::getInstance().loadTexture("assets/textures/enemy_grunt.png", "enemy");
 
     if (!audio_.init()) {
         std::cerr << "Audio initialization failed" << std::endl;
@@ -187,6 +156,28 @@ bool Game::init() {
     hitBuffer_ = audio_.loadSound("assets/audio/hit_sound.wav");
 
     bgmSource_ = audio_.playSound(bgmBuffer_, glm::vec3(0.0f), 0.25f, true);
+
+    camera_.setViewMode(Camera::ViewMode::ORTHO_25D);
+
+    // ECS Setup
+    playerEntity_ = ecs_.createEntity();
+    entities_.push_back(playerEntity_);
+
+    TransformComponent trans;
+    trans.position = {0.0f, 0.0f};
+    ecs_.addComponent(playerEntity_, trans);
+
+    SpriteComponent sprite;
+    sprite.textureName = "player";
+    ecs_.addComponent(playerEntity_, sprite);
+
+    SkeletonComponent skel;
+    SkeletonSystem::setupHumanoid(skel);
+    ecs_.addComponent(playerEntity_, skel);
+
+    // Basic Animation Setup (Placeholder keys)
+    // In a real project, these would be loaded from a JSON file.
+    // For now, let's just make sure the systems are linked.
 
     spawnWave(1);
     gameState_ = GameState::PLAYING;
@@ -224,10 +215,12 @@ void Game::render() {
         return;
     }
 
-    glClearColor(0.09f, 0.12f, 0.18f, 1.0f);
+    glClearColor(0.12f, 0.15f, 0.22f, 1.0f); // Sleek dark slate blue
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     renderWorld();
+    renderEntities();
+    renderParticles();
     renderHUD();
 }
 
@@ -245,28 +238,8 @@ void Game::shutdown() {
         glDeleteVertexArrays(1, &floorVAO_);
         floorVAO_ = 0;
     }
-    if (whiteTexture_ != 0) {
-        glDeleteTextures(1, &whiteTexture_);
-        whiteTexture_ = 0;
-    }
-    if (characterCubeVBO_ != 0) {
-        glDeleteBuffers(1, &characterCubeVBO_);
-        characterCubeVBO_ = 0;
-    }
-    if (characterCubeVAO_ != 0) {
-        glDeleteVertexArrays(1, &characterCubeVAO_);
-        characterCubeVAO_ = 0;
-    }
-    if (characterSphereVBO_ != 0) {
-        glDeleteBuffers(1, &characterSphereVBO_);
-        characterSphereVBO_ = 0;
-    }
-    if (characterSphereVAO_ != 0) {
-        glDeleteVertexArrays(1, &characterSphereVAO_);
-        characterSphereVAO_ = 0;
-    }
-    characterSphereVertexCount_ = 0;
-
+    
+    ResourceManager::getInstance().clear();
     initialized_ = false;
 }
 
@@ -307,8 +280,18 @@ void Game::updateMenu(float dt) {
 
 void Game::updatePlaying(float dt) {
     player_.update(dt, keyState_.data());
-    collisions_.checkPlayerVsTerrain(player_);
+    
+    // Sync Player class position to ECS for now (transitional)
+    auto& trans = ecs_.getComponent<TransformComponent>(playerEntity_);
+    trans.position = glm::vec2(player_.getPosition().x, player_.getPosition().y);
 
+    // Update ECS Systems
+    animSystem_.update(dt, ecs_, entities_);
+    for (Entity e : entities_) {
+        skelSystem_.update(ecs_, e);
+    }
+
+    collisions_.checkPlayerVsTerrain(player_);
     camera_.update(dt, player_.getPosition());
     audio_.updateListenerPosition(player_.getPosition(), glm::normalize(player_.getPosition() - camera_.getPosition()));
 
@@ -414,250 +397,87 @@ void Game::fireBossVolley() {
     combat_.fireMissile(boss_.position + glm::vec3(0.0f, 2.0f, 0.0f), glm::normalize(baseDir - side * 0.2f));
 }
 
-void Game::drawCharacterSegment(const glm::mat4& root,
-                                const glm::vec3& a,
-                                const glm::vec3& b,
-                                float thickness,
-                                const glm::vec3& color) {
-    const glm::vec3 dir = b - a;
-    const float len = glm::length(dir);
-    if (len < 1e-4f || characterCubeVAO_ == 0) {
-        return;
+void Game::renderEntities() {
+    float aspectRatio = 1280.0f / 720.0f;
+    glm::mat4 projection = camera_.getProjectionMatrix(aspectRatio);
+    glm::mat4 view = camera_.getViewMatrix();
+
+    spriteRenderer_.begin(spriteShader_, projection, view);
+
+    GLuint whiteTex = ResourceManager::getInstance().getTexture("white");
+    
+    for (Entity entity : entities_) {
+        auto& skel = ecs_.getComponent<SkeletonComponent>(entity);
+        auto& sprite = ecs_.getComponent<SpriteComponent>(entity);
+        GLuint texID = ResourceManager::getInstance().getTexture(sprite.textureName);
+
+        // Render each bone as a segment of the character texture
+        // Bones: 0-Hips, 1-Torso, 2-Head, 3-LArm, 4-RArm, 5-LLeg, 6-RLeg
+        for (size_t i = 0; i < skel.bones.size(); ++i) {
+            const auto& bone = skel.bones[i];
+            
+            // Map bone index to a UV region (simplified grid mapping)
+            // Head: [0.0, 0.0, 0.5, 0.5], Torso: [0.5, 0.0, 0.5, 0.5], etc.
+            glm::vec4 uv(0.0f, 0.0f, 1.0f, 1.0f); // Default full texture
+            if (i == 2) uv = glm::vec4(0.0f, 0.5f, 0.5f, 0.5f);      // Head
+            else if (i == 1) uv = glm::vec4(0.5f, 0.5f, 0.5f, 0.5f); // Torso
+            else if (i >= 3 && i <= 4) uv = glm::vec4(0.0f, 0.0f, 0.5f, 0.5f); // Arms
+            else if (i >= 5 && i <= 6) uv = glm::vec4(0.5f, 0.0f, 0.5f, 0.5f); // Legs
+
+            // Draw the "skin" quad centered on the bone's world position
+            float angle = glm::radians(bone.angle);
+            glm::vec2 size(bone.length * 1.5f, bone.length * 1.5f);
+            spriteRenderer_.draw(texID, bone.worldPos, size, angle, sprite.color, uv);
+        }
+
+        // Optional: Draw debug bone structure on top
+        /*
+        for (const auto& bone : skel.bones) {
+            spriteRenderer_.draw(whiteTex, bone.worldPos, glm::vec2(0.05f, 0.05f), 0.0f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+            if (bone.parent != -1) {
+                const auto& parent = skel.bones[bone.parent];
+                glm::vec2 mid = (bone.worldPos + parent.worldPos) * 0.5f;
+                float dist = glm::distance(bone.worldPos, parent.worldPos);
+                float ang = std::atan2(bone.worldPos.y - parent.worldPos.y, bone.worldPos.x - parent.worldPos.x);
+                spriteRenderer_.draw(whiteTex, mid, glm::vec2(dist, 0.01f), ang, glm::vec4(1.0f, 1.0f, 1.0f, 0.5f));
+            }
+        }
+        */
     }
 
-    const glm::vec3 dirN = dir / len;
-    const glm::vec3 up(0.0f, 1.0f, 0.0f);
-    const float dotVal = glm::clamp(glm::dot(up, dirN), -1.0f, 1.0f);
-    const glm::vec3 axis = glm::cross(up, dirN);
-
-    glm::mat4 rotation(1.0f);
-    const float axisLen = glm::length(axis);
-    if (axisLen > 1e-4f) {
-        const float angle = std::acos(dotVal);
-        rotation = glm::rotate(glm::mat4(1.0f), angle, axis / axisLen);
-    } else if (dotVal < 0.0f) {
-        rotation = glm::rotate(glm::mat4(1.0f), glm::pi<float>(), glm::vec3(1.0f, 0.0f, 0.0f));
-    }
-
-    const glm::vec3 mid = (a + b) * 0.5f;
-    glm::mat4 model = root;
-    model = glm::translate(model, mid);
-    model *= rotation;
-    model = glm::scale(model, glm::vec3(thickness, len, thickness));
-
-    worldShader_.setMat4("model", model);
-    worldShader_.setVec3("objectColor", color);
-    glBindVertexArray(characterCubeVAO_);
-    glDrawArrays(GL_TRIANGLES, 0, 36);
-    glBindVertexArray(0);
-
-    // Rounded caps to keep the silhouette close to the 2D reference figure.
-    drawCharacterSphere(root, a, thickness * 0.5f, color);
-    drawCharacterSphere(root, b, thickness * 0.5f, color);
+    spriteRenderer_.end();
 }
 
-void Game::drawCharacterSphere(const glm::mat4& root,
-                               const glm::vec3& center,
-                               float radius,
-                               const glm::vec3& color) {
-    if (characterSphereVAO_ == 0 || characterSphereVertexCount_ <= 0) {
-        return;
-    }
-
-    glm::mat4 model = root;
-    model = glm::translate(model, center);
-    model = glm::scale(model, glm::vec3(radius));
-
-    worldShader_.setMat4("model", model);
-    worldShader_.setVec3("objectColor", color);
-    glBindVertexArray(characterSphereVAO_);
-    glDrawArrays(GL_TRIANGLES, 0, characterSphereVertexCount_);
-    glBindVertexArray(0);
-}
-
-void Game::renderCharacter(const glm::vec3& worldPos,
-                           float phase,
-                           float yawRadians,
-                           const glm::vec3& frontColor,
-                           const glm::vec3& backColor) {
-    const float limbW = 0.055f;
-    const float hipY = 0.70f;
-    const float shY = 1.10f;
-    const float neckY = 1.20f;
-    const float headY = 1.38f;
-    const float headR = 0.14f;
-
-    const float lean = std::sin(phase * 2.0f) * 0.03f;
-    const float hipX = lean;
-    const float shX = lean * 0.5f;
-
-    const float maxLegAngle = 0.65f;
-    const float legL = std::sin(phase) * maxLegAngle;
-    const float legR = std::sin(phase + glm::pi<float>()) * maxLegAngle;
-    const float kneeBend = 0.35f;
-
-    const float maxArmAngle = 0.50f;
-    const float armL = std::sin(phase + glm::pi<float>()) * maxArmAngle;
-    const float armR = std::sin(phase) * maxArmAngle;
-
-    glm::mat4 root(1.0f);
-    root = glm::translate(root, worldPos);
-    root = glm::rotate(root, yawRadians, glm::vec3(0.0f, 1.0f, 0.0f));
-
-    drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(shX, shY, 0.0f), limbW, frontColor);
-    drawCharacterSegment(root,
-                         glm::vec3(shX, shY, 0.0f),
-                         glm::vec3(shX, neckY, 0.0f),
-                         limbW * 0.7f,
-                         frontColor);
-    drawCharacterSphere(root, glm::vec3(shX, headY, 0.0f), headR, frontColor);
-
-    const float thighLen = 0.40f;
-    const float shinLen = 0.35f;
-
-    {
-        const float tx = hipX + std::sin(legL) * thighLen;
-        const float ty = hipY - std::cos(legL) * thighLen;
-
-        const float kDir = (legL > 0.0f) ? -1.0f : 1.0f;
-        const float kAngle = legL + kDir * kneeBend * std::fabs(std::sin(phase));
-        const float fx = tx + std::sin(kAngle) * shinLen;
-        const float fy = ty - std::cos(kAngle) * shinLen;
-
-        drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW, backColor);
-        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(fx, fy, 0.0f), limbW * 0.85f, backColor);
-        drawCharacterSegment(root,
-                             glm::vec3(fx, fy, 0.0f),
-                             glm::vec3(fx + std::cos(kAngle) * 0.12f, fy - std::sin(kAngle) * 0.04f, 0.0f),
-                             limbW * 0.7f,
-                             backColor);
-    }
-
-    {
-        const float tx = hipX + std::sin(legR) * thighLen;
-        const float ty = hipY - std::cos(legR) * thighLen;
-
-        const float kDir = (legR > 0.0f) ? -1.0f : 1.0f;
-        const float kAngle = legR + kDir * kneeBend * std::fabs(std::sin(phase + glm::pi<float>()));
-        const float fx = tx + std::sin(kAngle) * shinLen;
-        const float fy = ty - std::cos(kAngle) * shinLen;
-
-        drawCharacterSegment(root, glm::vec3(hipX, hipY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW, frontColor);
-        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(fx, fy, 0.0f), limbW * 0.85f, frontColor);
-        drawCharacterSegment(root,
-                             glm::vec3(fx, fy, 0.0f),
-                             glm::vec3(fx + std::cos(kAngle) * 0.12f, fy - std::sin(kAngle) * 0.04f, 0.0f),
-                             limbW * 0.7f,
-                             frontColor);
-    }
-
-    const float shoulderW = 0.12f;
-    const float upperLen = 0.32f;
-    const float lowerLen = 0.28f;
-
-    {
-        const float sx = shX - shoulderW;
-        const float tx = sx + std::sin(armL) * upperLen;
-        const float ty = shY - std::cos(armL) * upperLen;
-        const float kDir = (armL > 0.0f) ? 1.0f : -1.0f;
-        const float elbowA = armL + kDir * 0.4f * std::fabs(std::sin(phase + glm::pi<float>()));
-        const float ex = tx + std::sin(elbowA) * lowerLen;
-        const float ey = ty - std::cos(elbowA) * lowerLen;
-        drawCharacterSegment(root, glm::vec3(sx, shY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW * 0.85f, backColor);
-        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(ex, ey, 0.0f), limbW * 0.75f, backColor);
-    }
-
-    {
-        const float sx = shX + shoulderW;
-        const float tx = sx + std::sin(armR) * upperLen;
-        const float ty = shY - std::cos(armR) * upperLen;
-        const float kDir = (armR > 0.0f) ? 1.0f : -1.0f;
-        const float elbowA = armR + kDir * 0.4f * std::fabs(std::sin(phase));
-        const float ex = tx + std::sin(elbowA) * lowerLen;
-        const float ey = ty - std::cos(elbowA) * lowerLen;
-        drawCharacterSegment(root, glm::vec3(sx, shY, 0.0f), glm::vec3(tx, ty, 0.0f), limbW * 0.85f, frontColor);
-        drawCharacterSegment(root, glm::vec3(tx, ty, 0.0f), glm::vec3(ex, ey, 0.0f), limbW * 0.75f, frontColor);
-    }
+void Game::renderParticles() {
+    float aspectRatio = 1280.0f / 720.0f;
+    particles_.render(camera_.getProjectionMatrix(aspectRatio) * camera_.getViewMatrix());
 }
 
 void Game::renderWorld() {
-    worldShader_.use();
+    GLuint worldShader = ResourceManager::getInstance().getShader("world");
+    glUseProgram(worldShader);
 
-    const glm::mat4 projection = glm::perspective(glm::radians(60.0f), 1280.0f / 720.0f, 0.1f, 200.0f);
-    const glm::mat4 view = camera_.getViewMatrix();
+    float aspectRatio = 1280.0f / 720.0f;
+    glm::mat4 projection = camera_.getProjectionMatrix(aspectRatio);
+    glm::mat4 view = camera_.getViewMatrix();
 
-    worldShader_.setMat4("projection", projection);
-    worldShader_.setMat4("view", view);
-    worldShader_.setVec3("viewPos", camera_.getPosition());
-
-    worldShader_.setVec3("dirLight.direction", glm::vec3(-0.3f, -1.0f, -0.2f));
-    worldShader_.setVec3("dirLight.ambient", glm::vec3(0.2f));
-    worldShader_.setVec3("dirLight.diffuse", glm::vec3(0.6f));
-    worldShader_.setVec3("dirLight.specular", glm::vec3(0.5f));
-
-    worldShader_.setInt("numPointLights", 1);
-    worldShader_.setVec3("pointLights[0].position", glm::vec3(0.0f, 5.0f, 0.0f));
-    worldShader_.setVec3("pointLights[0].ambient", glm::vec3(0.1f, 0.08f, 0.05f));
-    worldShader_.setVec3("pointLights[0].diffuse", glm::vec3(0.9f, 0.6f, 0.3f));
-    worldShader_.setVec3("pointLights[0].specular", glm::vec3(1.0f));
-    worldShader_.setFloat("pointLights[0].constant", 1.0f);
-    worldShader_.setFloat("pointLights[0].linear", 0.09f);
-    worldShader_.setFloat("pointLights[0].quadratic", 0.032f);
-
-    worldShader_.setVec3("flashLight.position", particles_.getFlashPosition());
-    worldShader_.setFloat("flashLight.intensity", particles_.getFlashIntensity());
-    worldShader_.setFloat("flashLight.decay", 8.0f);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, whiteTexture_);
-    worldShader_.setInt("diffuseTex", 0);
+    GLint projLoc = glGetUniformLocation(worldShader, "projection");
+    GLint viewLoc = glGetUniformLocation(worldShader, "view");
+    glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]);
+    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]);
 
     glm::mat4 model(1.0f);
-    worldShader_.setVec3("objectColor", glm::vec3(0.28f, 0.35f, 0.30f));
-    worldShader_.setMat4("model", model);
+    GLint modLoc = glGetUniformLocation(worldShader, "model");
+    glUniformMatrix4fv(modLoc, 1, GL_FALSE, &model[0][0]);
+
+    GLint colLoc = glGetUniformLocation(worldShader, "objectColor");
+    glUniform3f(colLoc, 0.20f, 0.22f, 0.25f);
+
     glBindVertexArray(floorVAO_);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
-
-    const glm::vec3 playerPos = player_.getPosition();
-    const glm::vec3 playerVel = player_.getVelocity();
-    const float playerSpeed = std::sqrt(playerVel.x * playerVel.x + playerVel.z * playerVel.z);
-    const bool playerMoving = playerSpeed > 0.1f;
-    float playerYaw = 0.0f;
-    if (playerMoving) {
-        playerYaw = std::atan2(playerVel.x, playerVel.z);
-    }
-    renderCharacter(playerPos,
-                    playerMoving ? gameTime_ * 6.0f : 0.0f,
-                    playerYaw,
-                    glm::vec3(0.10f, 0.10f, 0.10f),
-                    glm::vec3(0.30f, 0.30f, 0.30f));
-
-    int enemyIndex = 0;
-    for (const Enemy& enemy : enemies_.enemies()) {
-        const glm::vec3 toPlayer = playerPos - enemy.getPosition();
-        float enemyYaw = 0.0f;
-        if (glm::length(toPlayer) > 0.001f) {
-            enemyYaw = std::atan2(toPlayer.x, toPlayer.z);
-        }
-        const float enemyPhase = gameTime_ * 4.5f + static_cast<float>(enemyIndex) * 0.7f;
-        renderCharacter(enemy.getPosition(),
-                        enemyPhase,
-                        enemyYaw,
-                        glm::vec3(0.10f, 0.10f, 0.10f),
-                        glm::vec3(0.30f, 0.30f, 0.30f));
-        ++enemyIndex;
-    }
-
-    worldShader_.setVec3("objectColor", glm::vec3(0.85f, 0.65f, 0.20f));
-    for (const Missile& m : combat_.missiles()) {
-        m.render();
-    }
-
-    particles_.render(projection * view);
 }
 
 void Game::renderHUD() {
-    // Placeholder HUD hook: HP bar, wave number, and score are tracked in state.
-    // You can replace this with your preferred text/UI renderer.
+    // HUD logic will be implemented in Phase 8
 }

@@ -79,18 +79,24 @@ int main() {
         return -1;
     }
 
-    float lastTime = static_cast<float>(glfwGetTime());
+    const double timeStep = 1.0 / 60.0;
+    double lastTime = glfwGetTime();
+    double accumulator = 0.0;
 
     while (!glfwWindowShouldClose(window)) {
-        const float now = static_cast<float>(glfwGetTime());
-        float deltaTime = now - lastTime;
-        lastTime = now;
-        if (deltaTime > 0.05f) {
-            deltaTime = 0.05f;
-        }
+        double currentTime = glfwGetTime();
+        double frameTime = currentTime - lastTime;
+        if (frameTime > 0.25) frameTime = 0.25; // Cap to avoid spiral of death
+        lastTime = currentTime;
+        accumulator += frameTime;
 
         glfwPollEvents();
-        gGame.update(deltaTime);
+
+        while (accumulator >= timeStep) {
+            gGame.update(static_cast<float>(timeStep));
+            accumulator -= timeStep;
+        }
+
         gGame.render();
         glfwSwapBuffers(window);
     }
