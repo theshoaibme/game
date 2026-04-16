@@ -201,12 +201,12 @@ static void display() {
     glClearColor(0.86f, 0.84f, 0.80f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    // আকাশ (Sky)
-    setColor(0.76f, 0.83f, 0.90f);
-    glBegin(GL_QUADS);
-    glVertex2f(-6, 0); glVertex2f(6, 0);
-    glVertex2f(6, 2.5f); glVertex2f(-6, 2.5f);
-    glEnd();
+    // // আকাশ (Sky)
+    // setColor(0.76f, 0.83f, 0.90f);
+    // glBegin(GL_QUADS);
+    // glVertex2f(-6, 0); glVertex2f(6, 0);
+    // glVertex2f(6, 2.5f); glVertex2f(-6, 2.5f);
+    // glEnd();
 
     // মাটি (Ground)
     setColor(0.55f, 0.48f, 0.36f);
@@ -226,16 +226,16 @@ static void display() {
         }
     }
 
-    // ছায়া (Shadow)
-    const float shadowW = 0.12f;
-    setColor(0.0f, 0.0f, 0.0f, 0.15f);
-    glBegin(GL_TRIANGLE_FAN);
-    glVertex2f(0.0f, -0.06f);
-    for (int i = 0; i <= 24; ++i) {
-        float a = (float)i / 24 * 2.0f * (float)M_PI;
-        glVertex2f(cosf(a) * shadowW, -0.06f + sinf(a) * 0.03f);
-    }
-    glEnd();
+    // // ছায়া (Shadow)
+    // const float shadowW = 0.12f;
+    // setColor(0.0f, 0.0f, 0.0f, 0.15f);
+    // glBegin(GL_TRIANGLE_FAN);
+    // glVertex2f(0.0f, -0.06f);
+    // for (int i = 0; i <= 24; ++i) {
+    //     float a = (float)i / 24 * 2.0f * (float)M_PI;
+    //     glVertex2f(cosf(a) * shadowW, -0.06f + sinf(a) * 0.03f);
+    // }
+    // glEnd();
 
     // চরিত্র অঙ্কন (Character)
     glPushMatrix();
