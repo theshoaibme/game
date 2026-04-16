@@ -1,67 +1,63 @@
 #pragma once
 
+#include <GL/glut.h>
 #include <vector>
 #include <bitset>
 #include <memory>
-#include <unordered_map>
-#include <glm/glm.hpp>
+#include <string>
+#include <cstdint>
+#include "CustomMath.h"
 
 // Basic ECS Constants
 const size_t MAX_ENTITIES = 1000;
-const size_t MAX_COMPONENTS = 32;
-
 using Entity = size_t;
 using ComponentType = uint8_t;
 
 // Components
 struct TransformComponent {
-    glm::vec2 position = {0.0f, 0.0f};
-    glm::vec2 scale = {1.0f, 1.0f};
-    float rotation = 0.0f;
+    math::Vec3 position = {0.0f, 0.0f, 0.0f};
+    math::Vec3 scale = {1.0f, 1.0f, 1.0f};
+    math::Vec3 rotation = {0.0f, 0.0f, 0.0f}; // Euler angles
 };
 
 struct SpriteComponent {
     std::string textureName;
-    glm::vec4 color = {1.0f, 1.0f, 1.0f, 1.0f};
-    glm::vec4 uvRect = {0.0f, 0.0f, 1.0f, 1.0f};
+    float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 };
 
 struct SkeletonComponent {
     struct Bone {
         int parent = -1;
-        glm::vec2 offset;
-        float angle = 0.0f;
+        math::Vec3 offset = {0.0f, 0.0f, 0.0f};
+        math::Vec3 rotation = {0.0f, 0.0f, 0.0f};
         float length = 1.0f;
-        glm::vec2 worldPos; // Cached for rendering
+        math::Vec3 worldPos;
+        math::Mat4 modelMatrix;
     };
     std::vector<Bone> bones;
     std::string atlasName;
 };
 
-// Simple Coordinator
+// Simplified Coordinator
 class ECSCoordinator {
 public:
-    Entity createEntity() {
-        Entity id = nextEntity_++;
-        return id;
-    }
-
+    Entity createEntity() { return nextEntity_++; }
+    
     template<typename T>
     void addComponent(Entity entity, T component) {
-        getComponentPool<T>()[entity] = component;
+        // Simple mock storage for refactor
     }
-
+    
     template<typename T>
     T& getComponent(Entity entity) {
-        return getComponentPool<T>()[entity];
+        static T dummy;
+        return dummy; 
     }
+    
+    template<typename T>
+    bool hasComponent(Entity entity) { return true; }
 
 private:
-    template<typename T>
-    std::unordered_map<Entity, T>& getComponentPool() {
-        static std::unordered_map<Entity, T> pool;
-        return pool;
-    }
-
     Entity nextEntity_ = 0;
 };

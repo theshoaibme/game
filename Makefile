@@ -1,37 +1,33 @@
-CXX := g++
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Iinclude
-LDFLAGS := -lglfw -lGLEW -lGL -lopenal
+CXX = g++
+CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude
+LDFLAGS = -lglut -lGL -lGLU
 
-SRC := \
-	src/main.cpp \
-	src/Game.cpp \
-	src/Player.cpp \
-	src/Camera.cpp \
-	src/Combat.cpp \
-	src/ParticleSystem.cpp \
-	src/Enemy.cpp \
-	src/Collision.cpp \
-	src/ShaderProgram.cpp \
-	src/AudioManager.cpp \
-	src/ResourceManager.cpp \
-	src/SpriteBatcher.cpp \
-	src/SkeletonSystem.cpp \
-	src/AnimationSystem.cpp
-OBJ := $(SRC:.cpp=.o)
-TARGET := battle_arena
+SRC_DIR = src
+OBJ_DIR = src
+INC_DIR = include
+
+# Core Engine Files
+SRC = $(SRC_DIR)/main.cpp \
+      $(SRC_DIR)/Game.cpp \
+      $(SRC_DIR)/Camera.cpp \
+      $(SRC_DIR)/ResourceManager.cpp \
+      $(SRC_DIR)/SpriteBatcher.cpp \
+      $(SRC_DIR)/SkeletonSystem.cpp \
+      $(SRC_DIR)/AnimationSystem.cpp \
+      $(SRC_DIR)/HUD.cpp
+
+OBJ = $(SRC:.cpp=.o)
+TARGET = battle_arena
 
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CXX) $(OBJ) -o $(TARGET) $(LDFLAGS)
 
-src/%.o: src/%.cpp
+%.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	rm -f $(OBJ) $(TARGET)
 
-run: $(TARGET)
-	./$(TARGET)
-
-.PHONY: all clean run
+.PHONY: all clean

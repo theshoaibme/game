@@ -1,44 +1,25 @@
 #pragma once
 
+#include <GL/glut.h>
+#include <string>
 #include <vector>
-#include <glm/glm.hpp>
-#include <GL/glew.h>
-
-struct SpriteVertex {
-    glm::vec2 position;
-    glm::vec2 uv;
-    glm::vec4 color;
-};
+#include "CustomMath.h"
 
 class SpriteBatcher {
 public:
-    SpriteBatcher();
-    ~SpriteBatcher();
+    SpriteBatcher() = default;
 
-    void begin(GLuint shaderProgram, const glm::mat4& projection, const glm::mat4& view);
+    bool init();
+    void begin(const math::Mat4& projectionView);
     void end();
 
-    void draw(GLuint textureID, 
-              const glm::vec2& position, 
-              const glm::vec2& size, 
+    void draw(GLuint texture, 
+              const math::Vec3& position, 
+              const math::Vec2& size, 
               float rotation, 
-              const glm::vec4& color = glm::vec4(1.0f),
-              const glm::vec4& uvRect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f));
+              const float color[4], 
+              const float uvRect[4]);
 
 private:
-    void flush();
-
-    GLuint vao_ = 0;
-    GLuint vbo_ = 0;
-    GLuint ebo_ = 0;
-
-    GLuint currentShader_ = 0;
-    GLuint currentTexture_ = 0;
-
-    std::vector<SpriteVertex> vertices_;
-    std::vector<GLuint> indices_;
-
-    static constexpr size_t MAX_SPRITES = 1000;
-    static constexpr size_t MAX_VERTICES = MAX_SPRITES * 4;
-    static constexpr size_t MAX_INDICES = MAX_SPRITES * 6;
+    math::Mat4 pvMatrix_;
 };

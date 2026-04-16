@@ -1,34 +1,24 @@
 #pragma once
 
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+#include "CustomMath.h"
 
 class Camera {
 public:
-    enum class ViewMode {
-        PERSPECTIVE_3D,
-        ORTHO_25D
-    };
+    Camera(math::Vec3 position = {0.0f, 0.0f, 5.0f});
 
-    Camera();
+    void update(float dt);
+    
+    math::Mat4 getViewMatrix() const;
+    math::Mat4 getProjectionMatrix(float aspectRatio) const;
 
-    void update(float dt, const glm::vec3& playerPos);
-    void processMouse(float xOffset, float yOffset);
-    void setViewMode(ViewMode mode) { mode_ = mode; }
-
-    glm::mat4 getViewMatrix() const;
-    glm::mat4 getProjectionMatrix(float aspectRatio) const;
-    glm::vec3 getPosition() const { return position_; }
+    math::Vec3 getPosition() const { return position_; }
 
 private:
-    ViewMode mode_ = ViewMode::ORTHO_25D;
-    glm::vec3 position_{0.0f, 2.0f, 10.0f};
-    glm::vec3 target_{0.0f, 0.0f, 0.0f};
-    glm::vec3 offset_{0.0f, 2.0f, 10.0f};
+    math::Vec3 position_;
+    math::Vec3 target_;
+    math::Vec3 up_;
 
-    float orthoSize_ = 5.0f;
-    float yaw_ = -90.0f;
-    float pitch_ = 0.0f;
-    float followSmooth_ = 8.0f;
-    float mouseSensitivity_ = 0.12f;
+    float fov_ = 45.0f;
+    float nearPlane_ = 0.1f;
+    float farPlane_ = 100.0f;
 };

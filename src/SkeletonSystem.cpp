@@ -1,38 +1,57 @@
-#include "AnimationSystem.h"
-#include <glm/gtc/matrix_transform.hpp>
+#include "SkeletonSystem.h"
+#include <iostream>
 
 void SkeletonSystem::update(ECSCoordinator& ecs, Entity entity) {
+    if (!ecs.hasComponent<SkeletonComponent>(entity)) return;
+    
     auto& skel = ecs.getComponent<SkeletonComponent>(entity);
     auto& trans = ecs.getComponent<TransformComponent>(entity);
 
+    // Update Bone Hierarchy
     for (size_t i = 0; i < skel.bones.size(); ++i) {
         auto& bone = skel.bones[i];
+        
+        math::Mat4 localModel = math::Mat4::identity();
+        
+        // Apply bone rotation (Euler)
+        localModel = localModel * math::Mat4::rotate(bone.rotation.x, {1, 0, 0});
+        localModel = localModel * math::Mat4::rotate(bone.rotation.y, {0, 1, 0});
+        localModel = localModel * math::Mat4::rotate(bone.rotation.z, {0, 0, 1});
+
+        // Bone segment model matrix (for rendering a quad at the bone's location)
         if (bone.parent == -1) {
-            // Root bone starts at entity position
-            bone.worldPos = trans.position + bone.offset;
+            // Root bone (Hips)
+            bone.worldPos = trans.position;
+            bone.modelMatrix = math::Mat4::translate(trans.position) * localModel;
         } else {
-            // Child bone position based on parent and angle
+            // Child bone
             auto& parent = skel.bones[bone.parent];
-            float angleRad = glm::radians(parent.angle);
-            glm::vec2 direction(std::cos(angleRad), std::sin(angleRad));
-            bone.worldPos = parent.worldPos + direction * parent.length;
+            // Position child at parent's world position plus offset
+            bone.worldPos = {
+                parent.worldPos.x + bone.offset.x,
+                parent.worldPos.y + bone.offset.y,
+                parent.worldPos.z + bone.offset.z
+            };
+            bone.modelMatrix = math::Mat4::translate(bone.worldPos) * localModel;
         }
     }
 }
 
 void SkeletonSystem::setupHumanoid(SkeletonComponent& skel) {
+    skel.bones.clear();
+    
     // 0: Hips (Root)
-    skel.bones.push_back({-1, {0.0f, 0.0f}, 90.0f, 0.4f}); 
-    // 1: Torso
-    skel.bones.push_back({0, {0.0f, 0.0f}, 90.0f, 0.5f});
-    // 2: Head
-    skel.bones.push_back({1, {0.0f, 0.0f}, 90.0f, 0.2f});
-    // 3: L-Arm
-    skel.bones.push_back({1, {0.0f, 0.0f}, 180.0f, 0.35f});
-    // 4: R-Arm
-    skel.bones.push_back({1, {0.0f, 0.0f}, 0.0f, 0.35f});
-    // 5: L-Leg
-    skel.bones.push_back({0, {0.0f, 0.0f}, 270.0f, 0.45f});
-    // 6: R-Leg
-    skel.bones.push_back({0, {0.0f, 0.0f}, 270.0f, 0.45f});
+    skel.bones.push_back({-1, {0, 0, 0}, {0, 0, 0}, 0.5f});
+    // 1: Torso (Child of Hips)
+    skel.bones.push_back({0, {0, 0.5f, 0}, {0, 0, 0}, 0.8f});
+    // 2: Head (Child of Torso)
+    skel.bones.push_back({1, {0, 0.4f, 0}, {0, 0, 0}, 0.4f});
+    // 3: Left Arm
+    skel.bones.push_back({1, {-0.4f, 0, 0}, {0, 0, 45.0f}, 0.6f});
+    // 4: Right Arm
+    skel.bones.push_back({1, {0.4f, 0, 0}, {0, 0, -45.0f}, 0.6f});
+    // 5: Left Leg
+    skel.bones.push_back({0, {-0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f});
+    // 6: Right Leg
+    skel.bones.push_back({0, {0.2f, -0.6f, 0}, {0, 0, 0}, 0.7f});
 }

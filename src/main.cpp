@@ -1,108 +1,78 @@
+#include <GL/glut.h>
 #include <iostream>
-
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
+#include <chrono>
 
 #include "Game.h"
 
-namespace {
+// Global Game instance
 Game gGame;
-bool gFirstMouse = true;
-double gLastX = 640.0;
-double gLastY = 360.0;
 
-void framebufferSizeCallback(GLFWwindow*, int width, int height) {
-    glViewport(0, 0, width, height);
+// Timing
+auto lastTime = std::chrono::high_resolution_clock::now();
+
+void display() {
+    auto currentTime = std::chrono::high_resolution_clock::now();
+    float dt = std::chrono::duration<float>(currentTime - lastTime).count();
+    lastTime = currentTime;
+
+    gGame.update(dt);
+    
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    gGame.render();
+    
+    glutSwapBuffers();
 }
 
-void keyCallback(GLFWwindow* window, int key, int, int action, int) {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window, GLFW_TRUE);
-    }
-    gGame.handleInput(key, action);
+void idle() {
+    glutPostRedisplay();
 }
 
-void cursorCallback(GLFWwindow*, double xpos, double ypos) {
-    if (gFirstMouse) {
-        gLastX = xpos;
-        gLastY = ypos;
-        gFirstMouse = false;
-    }
-
-    const float xOffset = static_cast<float>(xpos - gLastX);
-    const float yOffset = static_cast<float>(gLastY - ypos);
-    gLastX = xpos;
-    gLastY = ypos;
-    gGame.handleMouse(xOffset, yOffset);
+void reshape(int w, int h) {
+    glViewport(0, 0, w, h);
+    // Camera aspect ratio update logic will go here
 }
-}  // namespace
 
-int main() {
-    if (!glfwInit()) {
-        std::cerr << "Failed to initialize GLFW" << std::endl;
-        return -1;
+void keyboard(unsigned char key, int x, int y) {
+    if (key == 27) { // ESC
+        exit(0);
     }
+    gGame.handleInput(key, 1); // 1 for Press
+}
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+void keyboardUp(unsigned char key, int x, int y) {
+    gGame.handleInput(key, 0); // 0 for Release
+}
 
-    GLFWwindow* window = glfwCreateWindow(1280, 720, "Battle Hero", nullptr, nullptr);
-    if (!window) {
-        std::cerr << "Failed to create GLFW window" << std::endl;
-        glfwTerminate();
-        return -1;
-    }
+int main(int argc, char** argv) {
+    // 1. Initialize GLUT
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
+    glutInitWindowSize(1280, 720);
+    glutCreateWindow("ShadowStrike - Legacy GLUT Engine");
 
-    glfwMakeContextCurrent(window);
-    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
-    glfwSetKeyCallback(window, keyCallback);
-    glfwSetCursorPosCallback(window, cursorCallback);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK) {
-        std::cerr << "Failed to initialize GLEW" << std::endl;
-        glfwDestroyWindow(window);
-        glfwTerminate();
-        return -1;
-    }
-
-    glViewport(0, 0, 1280, 720);
-    glEnable(GL_DEPTH_TEST);
-
+    // 2. Initialize Game
     if (!gGame.init()) {
-        std::cerr << "Game initialization failed" << std::endl;
-        gGame.shutdown();
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        std::cerr << "Failed to initialize Game" << std::endl;
         return -1;
     }
 
-    const double timeStep = 1.0 / 60.0;
-    double lastTime = glfwGetTime();
-    double accumulator = 0.0;
+    // 3. Set Callbacks
+    glutDisplayFunc(display);
+    glutIdleFunc(idle);
+    glutReshapeFunc(reshape);
+    glutKeyboardFunc(keyboard);
+    glutKeyboardUpFunc(keyboardUp);
 
-    while (!glfwWindowShouldClose(window)) {
-        double currentTime = glfwGetTime();
-        double frameTime = currentTime - lastTime;
-        if (frameTime > 0.25) frameTime = 0.25; // Cap to avoid spiral of death
-        lastTime = currentTime;
-        accumulator += frameTime;
+    // 4. OpenGL Defaults for Fixed Function
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
-        glfwPollEvents();
+    std::cout << "ShadowStrike Started (Legacy GLUT Mode)" << std::endl;
 
-        while (accumulator >= timeStep) {
-            gGame.update(static_cast<float>(timeStep));
-            accumulator -= timeStep;
-        }
+    // 5. Start Loop
+    glutMainLoop();
 
-        gGame.render();
-        glfwSwapBuffers(window);
-    }
-
-    gGame.shutdown();
-    glfwDestroyWindow(window);
-    glfwTerminate();
     return 0;
 }
