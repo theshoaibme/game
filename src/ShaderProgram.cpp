@@ -4,7 +4,8 @@
 #include <iostream>
 #include <sstream>
 
-#include <glm/gtc/type_ptr.hpp>
+#include <GL/gl.h>
+#include <GL/glext.h>
 
 ShaderProgram::~ShaderProgram() {
     if (programId_ != 0) {
@@ -53,12 +54,13 @@ void ShaderProgram::use() const {
     glUseProgram(programId_);
 }
 
-void ShaderProgram::setMat4(const std::string& name, const glm::mat4& value) const {
-    glUniformMatrix4fv(glGetUniformLocation(programId_, name.c_str()), 1, GL_FALSE, glm::value_ptr(value));
+void ShaderProgram::setMat4(const std::string& name, const math::Mat4& value) const {
+    glUniformMatrix4fv(glGetUniformLocation(programId_, name.c_str()), 1, GL_FALSE, value.m);
 }
 
-void ShaderProgram::setVec3(const std::string& name, const glm::vec3& value) const {
-    glUniform3fv(glGetUniformLocation(programId_, name.c_str()), 1, glm::value_ptr(value));
+void ShaderProgram::setVec3(const std::string& name, const math::Vec3& value) const {
+    float v[3] = {value.x, value.y, value.z};
+    glUniform3fv(glGetUniformLocation(programId_, name.c_str()), 1, v);
 }
 
 void ShaderProgram::setFloat(const std::string& name, float value) const {

@@ -2,7 +2,7 @@
 #include <iostream>
 #include <chrono>
 
-#include "Game.h"
+#include "../include/Game.h"
 
 // Global Game instance
 Game gGame;

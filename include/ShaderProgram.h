@@ -2,8 +2,11 @@
 
 #include <string>
 
-#include <GL/glew.h>
-#include <glm/glm.hpp>
+#define GL_GLEXT_PROTOTYPES
+#include <GL/gl.h>
+#include <GL/glext.h>
+#include "SpriteBatcher.h"
+#include "CustomMath.h"
 
 class ShaderProgram {
 public:
@@ -13,8 +16,8 @@ public:
     bool loadFromFile(const std::string& vertPath, const std::string& fragPath);
     void use() const;
 
-    void setMat4(const std::string& name, const glm::mat4& value) const;
-    void setVec3(const std::string& name, const glm::vec3& value) const;
+    void setMat4(const std::string& name, const math::Mat4& value) const;
+    void setVec3(const std::string& name, const math::Vec3& value) const;
     void setFloat(const std::string& name, float value) const;
     void setInt(const std::string& name, int value) const;
 

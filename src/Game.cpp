@@ -1,5 +1,7 @@
 #include "Game.h"
 #include <iostream>
+#include <GL/gl.h>
+#include <GL/glu.h>
 #include <GL/glut.h>
 #include "Localization.h"
 #include "HUD.h"
@@ -18,18 +20,29 @@ bool Game::init() {
     if (!spriteRenderer_.init()) return false;
     
     ResourceManager& rm = ResourceManager::getInstance();
-    rm.loadTexture("assets/textures/hero.png", "hero");
-    rm.loadTexture("assets/textures/bg_far.png", "bg_far");
-    rm.loadTexture("assets/textures/bg_near.png", "bg_near");
-    rm.loadTexture("assets/textures/citadel_bg.png", "citadel_bg");
+    rm.loadTexture("assets/textures/background_final.png", "background");
+    rm.loadTexture("assets/textures/mountain_elements.png", "mountain_elements");
+    rm.loadTexture("assets/textures/citadel_tiles.png", "citadel_tiles");
     rm.loadTexture("assets/textures/shadowstrike_pixel_peak_ui_atlas_1776348544500.png", "ui_atlas");
+    rm.loadTexture("assets/textures/hero.png", "hero");
+    
+    // Shader Initialization
+    mainShader_ = std::make_unique<ShaderProgram>();
+    if (!mainShader_->loadFromFile("shaders/sprite_vertex.glsl", "shaders/sprite_fragment.glsl")) {
+        std::cerr << "[ERROR] Failed to load shaders!" << std::endl;
+        return false;
+    }
 
     gHud.init(rm.getTexture("ui_atlas"));
     
-    // Parallax uses the independent far/near layers for 100% accuracy
-    parallaxSystem_.init(rm.getTexture("bg_far"), rm.getTexture("bg_near"));
-    // StageRenderer still uses the master citadel_bg for platform layout
-    stageRenderer_.init(rm.getTexture("citadel_bg"));
+    // Background Initialization
+    backgroundRenderer_.init("assets/textures/background_final.png");
+    backgroundRenderer_.setParallaxScale(0.3f);  // Slow parallax for background
+    
+    // Parallax: Layer 1 = full background image, Layer 2 = animated cloud sprites
+    parallaxSystem_.init(rm.getTexture("mountain_elements"), 0);
+    parallaxSystem_.initBackground(rm.getTexture("background"));
+    stageRenderer_.init(rm.getTexture("citadel_tiles"));
     
     // 4. Setup Entities (100% Layout Match)
     
@@ -104,27 +117,34 @@ void Game::update(float dt) {
 }
 
 void Game::render() {
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    
     renderWorld();
     renderHUD();
 }
 
 void Game::renderWorld() {
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluPerspective(45.0, 1280.0/720.0, 0.1, 100.0);
+    mainShader_->use();
     
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
+    math::Mat4 projection = math::Mat4::perspective(45.0f, 1280.0f/720.0f, 0.1f, 100.0f);
     math::Vec3 camPos = camera_.getPosition();
-    gluLookAt(camPos.x, camPos.y, camPos.z, camPos.x, camPos.y, 0.0, 0.0, 1.0, 0.0);
-
-    // 1. Far Background (Slices Sky and Mountains)
+    math::Mat4 view = math::Mat4::lookAt(camPos, math::Vec3(camPos.x, camPos.y, 0.0f), math::Vec3(0, 1, 0));
+    
+    spriteRenderer_.begin(projection * view);
+    spriteRenderer_.setTime(gameTime_);
+    
+    // 0. Background Layer (Drawn First - Furthest Back)
+    backgroundRenderer_.draw(spriteRenderer_, math::Vec2(camPos.x, camPos.y));
+    
+    // 1. Parallax Layers (Procedural Sky + Assets)
     parallaxSystem_.draw(spriteRenderer_, camPos);
 
     // 2. Playable Stage (Citadel Platforms and Pillars)
-    stageRenderer_.draw(spriteRenderer_);
+    // stageRenderer_.draw(spriteRenderer_);
 
     // 3. Scripted Entities
+    /*
     for (Entity entity : entities_) {
         auto& skel = ecs_.getComponent<SkeletonComponent>(entity);
         auto& sprite = ecs_.getComponent<SpriteComponent>(entity);
@@ -134,15 +154,20 @@ void Game::renderWorld() {
             spriteRenderer_.draw(texID, bone.worldPos, math::Vec2(bone.length, bone.length), 0.0f, sprite.color, sprite.uvRect);
         }
     }
+    */
 }
 
 void Game::renderHUD() {
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    glOrtho(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
+    // Commented out to focus on background recreation
+    /*
+    // Calculate Ortho Projection for UI
+    math::Mat4 projection = math::Mat4::ortho(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
+    spriteRenderer_.setViewProjection(projection); // Identity view for HUD
+    
+    mainShader_->use();
+    spriteRenderer_.setMode(0);
     gHud.draw(spriteRenderer_, 5, 120, gameTime_);
+    */
 }
 
 void Game::handleInput(int key, int action) {

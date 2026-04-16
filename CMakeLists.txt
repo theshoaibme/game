@@ -25,6 +25,7 @@ add_executable(battle_arena
     src/SpriteBatcher.cpp
     src/SkeletonSystem.cpp
     src/AnimationSystem.cpp
+    src/BackgroundRenderer.cpp
 )
 
 target_include_directories(battle_arena PRIVATE include)

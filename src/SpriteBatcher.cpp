@@ -2,19 +2,48 @@
 #include <iostream>
 
 bool SpriteBatcher::init() {
-    return true; // No complex initialization needed for Fixed-Function
+    // 1. Create a quad (2 triangles)
+    // Coords: (-0.5, -0.5) to (0.5, 0.5)
+    // UVs: (0, 0) to (1, 1)
+    float vertices[] = {
+        // Pos      // UV
+        -0.5f, -0.5f,  0.0f, 0.0f,
+         0.5f, -0.5f,  1.0f, 0.0f,
+         0.5f,  0.5f,  1.0f, 1.0f,
+        
+        -0.5f, -0.5f,  0.0f, 0.0f,
+         0.5f,  0.5f,  1.0f, 1.0f,
+        -0.5f,  0.5f,  0.0f, 1.0f
+    };
+
+    glGenVertexArrays(1, &vao_);
+    glGenBuffers(1, &vbo_);
+
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    // Position attribute
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    // TexCoords attribute
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+
+    glBindVertexArray(0);
+    return true;
 }
 
 void SpriteBatcher::begin(const math::Mat4& projectionView) {
-    pvMatrix_ = projectionView;
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    // In Fixed Function, we load the combined matrix into the ModelView
-    // and keep Projection as identity for simplicity in this 2.5D context
+    viewProjMatrix_ = projectionView;
 }
 
 void SpriteBatcher::end() {
-    // No-op for immediate mode
+    // No-op
+}
+
+void SpriteBatcher::setMode(int mode) {
+    uMode_ = mode;
 }
 
 void SpriteBatcher::draw(GLuint texture, 
@@ -24,42 +53,44 @@ void SpriteBatcher::draw(GLuint texture,
                          const float color[4], 
                          const float uvRect[4]) {
     
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, texture);
+    // Ensure texture unit 0 is active
+    glActiveTexture(GL_TEXTURE0);
     
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
+    if (uMode_ == 0) {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, texture);
+    } else {
+        glDisable(GL_TEXTURE_2D);
+    }
+
+    // Compute Model Matrix: T * R * S
+    math::Mat4 model = math::Mat4::translate(position);
+    if (rotation != 0.0f) {
+        model = model * math::Mat4::rotate(rotation, math::Vec3(0, 0, 1));
+    }
+    model = model * math::Mat4::scale(math::Vec3(size.x, size.y, 1.0f));
+
+    math::Mat4 mvp = viewProjMatrix_ * model;
+
+    // We rely on the active ShaderProgram to have a uniform named "uMVP", "uUVRect", "uColor", and "uMode"
+    // However, to keep it loosely coupled for now, we'll assume Game.cpp sets up the shader.
+    // We MUST pass these to the shader here.
     
-    // Apply transformations
-    glTranslatef(position.x, position.y, position.z);
-    glRotatef(rotation, 0, 0, 1);
-    glScalef(size.x, size.y, 1.0f);
-    
-    glColor4f(color[0], color[1], color[2], color[3]);
-    
-    glBegin(GL_QUADS);
-    // (0, 1) --- (1, 1)
-    //   |          |
-    // (0, 0) --- (1, 0)
-    
-    // Bottom-Left
-    glTexCoord2f(uvRect[0], uvRect[1]);
-    glVertex3f(-0.5f, -0.5f, 0.0f);
-    
-    // Bottom-Right
-    glTexCoord2f(uvRect[0] + uvRect[2], uvRect[1]);
-    glVertex3f(0.5f, -0.5f, 0.0f);
-    
-    // Top-Right
-    glTexCoord2f(uvRect[0] + uvRect[2], uvRect[1] + uvRect[3]);
-    glVertex3f(0.5f, 0.5f, 0.0f);
-    
-    // Top-Left
-    glTexCoord2f(uvRect[0], uvRect[1] + uvRect[3]);
-    glVertex3f(-0.5f, 0.5f, 0.0f);
-    
-    glEnd();
-    
-    glPopMatrix();
-    glDisable(GL_TEXTURE_2D);
+    GLint program;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    if (program > 0) {
+        glUniformMatrix4fv(glGetUniformLocation(program, "uMVP"), 1, GL_FALSE, mvp.m);
+        glUniform4f(glGetUniformLocation(program, "uColor"), color[0], color[1], color[2], color[3]);
+        glUniform4f(glGetUniformLocation(program, "uUVRect"), uvRect[0], uvRect[1], uvRect[2], uvRect[3]);
+        glUniform1i(glGetUniformLocation(program, "uMode"), uMode_);
+        glUniform1f(glGetUniformLocation(program, "uTime"), uTime_);
+        // Bind the sprite sampler to texture unit 0
+        glUniform1i(glGetUniformLocation(program, "sprite"), 0);
+    }
+
+    glBindVertexArray(vao_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glBindVertexArray(0);
+
+    if (uMode_ == 0) glDisable(GL_TEXTURE_2D);
 }

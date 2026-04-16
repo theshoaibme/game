@@ -1,5 +1,3 @@
-#include "../include/Camera.h"
-#include "../include/ParallaxSystem.h"
 #include "../include/AnimationSystem.h"
 #include <algorithm>
 

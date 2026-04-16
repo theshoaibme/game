@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-
+#include "ShaderProgram.h"
 #include "Camera.h"
 #include "ECS.h"
 #include "SpriteBatcher.h"
@@ -14,6 +14,7 @@
 #include "CustomMath.h"
 #include "ParallaxSystem.h"
 #include "StageRenderer.h"
+#include "BackgroundRenderer.h"
 
 class Game {
 public:
@@ -40,6 +41,8 @@ private:
     SkeletonSystem skelSystem_;
     ParallaxSystem parallaxSystem_;
     StageRenderer stageRenderer_;
+    BackgroundRenderer backgroundRenderer_;
+    std::unique_ptr<ShaderProgram> mainShader_;
     
     Camera camera_;
     Entity player_;

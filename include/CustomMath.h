@@ -77,6 +77,58 @@ struct Mat4 {
         return res;
     }
 
+    static Mat4 perspective(float fovDeg, float aspect, float near, float far) {
+        Mat4 res;
+        float f = 1.0f / std::tan(fovDeg * (M_PI / 180.0f) * 0.5f);
+        res.m[0] = f / aspect;
+        res.m[5] = f;
+        res.m[10] = (far + near) / (near - far);
+        res.m[11] = -1.0f;
+        res.m[14] = (2.0f * far * near) / (near - far);
+        return res;
+    }
+
+    static Mat4 lookAt(const Vec3& eye, const Vec3& center, const Vec3& up) {
+        Vec3 f(center.x - eye.x, center.y - eye.y, center.z - eye.z);
+        // Normalize f
+        float lenF = std::sqrt(f.x*f.x + f.y*f.y + f.z*f.z);
+        f.x /= lenF; f.y /= lenF; f.z /= lenF;
+
+        // s = f x up
+        Vec3 s(f.y * up.z - f.z * up.y, f.z * up.x - f.x * up.z, f.x * up.y - f.y * up.x);
+        float lenS = std::sqrt(s.x*s.x + s.y*s.y + s.z*s.z);
+        s.x /= lenS; s.y /= lenS; s.z /= lenS;
+
+        // u = s x f
+        Vec3 u(s.y * f.z - s.z * f.y, s.z * f.x - s.x * f.z, s.x * f.y - s.y * f.x);
+
+        Mat4 res = identity();
+        res.m[0] = s.x;
+        res.m[4] = s.y;
+        res.m[8] = s.z;
+        res.m[1] = u.x;
+        res.m[5] = u.y;
+        res.m[9] = u.z;
+        res.m[2] = -f.x;
+        res.m[6] = -f.y;
+        res.m[10] = -f.z;
+        res.m[12] = -(s.x * eye.x + s.y * eye.y + s.z * eye.z);
+        res.m[13] = -(u.x * eye.x + u.y * eye.y + u.z * eye.z);
+        res.m[14] = (f.x * eye.x + f.y * eye.y + f.z * eye.z);
+        return res;
+    }
+
+    static Mat4 ortho(float left, float right, float bottom, float top, float near, float far) {
+        Mat4 res = identity();
+        res.m[0] = 2.0f / (right - left);
+        res.m[5] = 2.0f / (top - bottom);
+        res.m[10] = -2.0f / (far - near);
+        res.m[12] = -(right + left) / (right - left);
+        res.m[13] = -(top + bottom) / (top - bottom);
+        res.m[14] = -(far + near) / (far - near);
+        return res;
+    }
+
     Mat4 operator*(const Mat4& rhs) const {
         Mat4 res;
         for (int i = 0; i < 4; ++i) {

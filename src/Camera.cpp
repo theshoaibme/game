@@ -1,4 +1,4 @@
-#include "Camera.h"
+#include "../include/Camera.h"
 #include <GL/glut.h>
 
 Camera::Camera(math::Vec3 position) 

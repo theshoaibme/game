@@ -1,5 +1,8 @@
 #pragma once
 
+#define GL_GLEXT_PROTOTYPES
+#include <GL/gl.h>
+#include <GL/glext.h>
 #include <GL/glut.h>
 #include <string>
 #include <vector>
@@ -20,6 +23,16 @@ public:
               const float color[4], 
               const float uvRect[4]);
 
+    void setMode(int mode);
+    void setTime(float t) { uTime_ = t; }
+
+    void setViewProjection(const math::Mat4& vp) { viewProjMatrix_ = vp; }
+
 private:
-    math::Mat4 pvMatrix_;
+    math::Mat4 viewProjMatrix_;
+    int uMode_ = 0;
+    float uTime_ = 0.0f;
+    
+    GLuint vao_ = 0;
+    GLuint vbo_ = 0;
 };

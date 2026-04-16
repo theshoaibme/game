@@ -1,4 +1,4 @@
-#include "HUD.h"
+#include "../include/HUD.h"
 #include <cmath>
 #include <GL/glut.h>
 #include "ResourceManager.h"

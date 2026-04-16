@@ -5,22 +5,47 @@ void ParallaxSystem::init(GLuint farTexture, GLuint nearTexture) {
     nearTex_ = nearTexture;
 }
 
+void ParallaxSystem::initBackground(GLuint bgTexture) {
+    bgTex_ = bgTexture;
+}
+
 void ParallaxSystem::draw(SpriteBatcher& batcher, const math::Vec3& camPos) {
     float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    float layerWidth = 40.0f;
-    float layerHeight = 15.0f;
-
-    // Layer 1: Far Background (Sky/Mountains - image copy 2.png)
-    // Moves very slowly (95% speed relative to camera)
-    float farX = camPos.x * 0.95f;
-    float uvFull[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float fullUV[4] = {0.0f, 0.0f, 1.0f, 1.0f};
     
-    batcher.draw(farTex_, math::Vec3(farX, 2.5f, -5.0f), math::Vec2(layerWidth, layerHeight), 0.0f, color, uvFull);
-    batcher.draw(farTex_, math::Vec3(farX + layerWidth, 2.5f, -5.0f), math::Vec2(layerWidth, layerHeight), 0.0f, color, uvFull);
+    // =========================================================================
+    // LAYER 1: FULL-SCREEN BACKGROUND TEXTURE
+    // Uses Mode 3 - direct texture, no chroma-keying, no UV math
+    // The background_final.png is a purpose-built 1280x720 pixel art scene
+    // that exactly matches the reference image composition.
+    // =========================================================================
+    batcher.setMode(3); // Background texture mode (no chroma-key)
+    
+    // The background quad is large enough to always fill the screen.
+    // Parallax factor ~0.3 makes it scroll very slowly relative to camera
+    float bgX = camPos.x * 0.3f;
+    batcher.draw(bgTex_, math::Vec3(bgX, 0.0f, -20.0f), math::Vec2(50.0f, 30.0f), 0.0f, color, fullUV);
+    
+    // =========================================================================
+    // LAYER 2: ANIMATED CLOUD OVERLAY (GLSL Skill - Mode 2)
+    // Peach/cream semi-transparent cloud sprites from the mountain asset sheet
+    // They drift slowly across the background using sin/cos offsets per frame.
+    // =========================================================================
+    batcher.setMode(2); // Animated cloud mode (with wispiness shader)
+    float cloudColor[4] = {1.0f, 0.95f, 0.85f, 0.75f}; // Slightly warm, semi-transparent
 
-    // Layer 2: Near Background (Citadel Silhouette - image copy 3.png)
-    // Moves moderately (70% speed relative to camera)
-    float nearX = camPos.x * 0.7f;
-    batcher.draw(nearTex_, math::Vec3(nearX, 2.5f, -4.0f), math::Vec2(layerWidth, layerHeight), 0.0f, color, uvFull);
-    batcher.draw(nearTex_, math::Vec3(nearX + layerWidth, 2.5f, -4.0f), math::Vec2(layerWidth, layerHeight), 0.0f, color, uvFull);
+    // Cloud UV from the mountain_elements sheet - upper-right region
+    float cloudUV[4] = {0.5f, 0.6f, 0.5f, 0.4f};
+    
+    float t = (float)glutGet(GLUT_ELAPSED_TIME) * 0.001f;
+    
+    // Slow leftward drift at parallax depth -14
+    float cloud1X = camPos.x * 0.5f - 10.0f + sin(t * 0.08f) * 3.0f;
+    batcher.draw(farTex_, math::Vec3(cloud1X, 7.0f, -14.0f), math::Vec2(12.0f, 5.0f), 0.0f, cloudColor, cloudUV);
+    
+    float cloud2X = camPos.x * 0.45f + 18.0f + cos(t * 0.12f) * 2.5f;
+    batcher.draw(farTex_, math::Vec3(cloud2X, 6.0f, -13.0f), math::Vec2(9.0f, 4.0f), 0.0f, cloudColor, cloudUV);
+    
+    float cloud3X = camPos.x * 0.4f - 25.0f + t * 0.3f; // Slow continuous rightward drift
+    batcher.draw(farTex_, math::Vec3(cloud3X, 8.0f, -15.0f), math::Vec2(14.0f, 6.0f), 0.0f, cloudColor, cloudUV);
 }

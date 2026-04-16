@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "glsl": {
+      "source": "martinholovsky/claude-skills-generator",
+      "sourceType": "github",
+      "computedHash": "ac49df8f99d8ed17e57ab31ef1d3332443a67a7ff8b9862b0ca5345923b8e97b"
+    }
+  }
+}

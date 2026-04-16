@@ -16,7 +16,9 @@ SRC = $(SRC_DIR)/main.cpp \
       $(SRC_DIR)/AnimationSystem.cpp \
       $(SRC_DIR)/ParallaxSystem.cpp \
       $(SRC_DIR)/StageRenderer.cpp \
-      $(SRC_DIR)/HUD.cpp
+      $(SRC_DIR)/BackgroundRenderer.cpp \
+      $(SRC_DIR)/HUD.cpp \
+      $(SRC_DIR)/ShaderProgram.cpp
 
 OBJ = $(SRC:.cpp=.o)
 TARGET = battle_arena
