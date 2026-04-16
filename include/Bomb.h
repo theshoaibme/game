@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Types.h"
-
+//bomb implementation
 class Bomb {
 public:
     Bomb(int ownerId, BombType type, const Vec2& position);
