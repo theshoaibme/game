@@ -66,6 +66,14 @@ void keyboardUp(unsigned char key, int /*x*/, int /*y*/) {
     gGame.handleInput(key, 0); // 0 for Release
 }
 
+void special(int key, int /*x*/, int /*y*/) {
+    gGame.handleSpecialInput(key, 1);
+}
+
+void specialUp(int key, int /*x*/, int /*y*/) {
+    gGame.handleSpecialInput(key, 0);
+}
+
 int main(int argc, char** argv) {
     // 1. Initialize GLUT
     glutInit(&argc, argv);
@@ -85,6 +93,8 @@ int main(int argc, char** argv) {
     glutReshapeFunc(reshape);
     glutKeyboardFunc(keyboard);
     glutKeyboardUpFunc(keyboardUp);
+    glutSpecialFunc(special);
+    glutSpecialUpFunc(specialUp);
 
     // 4. OpenGL Defaults for Fixed Function
     glEnable(GL_DEPTH_TEST);

@@ -27,7 +27,8 @@ public:
               const math::Vec2& size, 
               float rotation, 
               const float color[4], 
-              const float uvRect[4]);
+              const float uvRect[4],
+              bool flipX = false);
 
     void setMode(int mode);
     void setTime(float t) { uTime_ = t; }

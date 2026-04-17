@@ -70,7 +70,8 @@ void SpriteBatcher::draw(GLuint texture,
                          const math::Vec2& size, 
                          float rotation, 
                          const float color[4], 
-                         const float uvRect[4]) {
+                         const float uvRect[4],
+                         bool flipX) {
     
     // Ensure texture unit 0 is active
     glActiveTexture(GL_TEXTURE0);
@@ -91,16 +92,20 @@ void SpriteBatcher::draw(GLuint texture,
 
     math::Mat4 mvp = viewProjMatrix_ * model;
 
+    // Handle horizontal flipping via UV manipulation
+    float finalUV[4] = { uvRect[0], uvRect[1], uvRect[2], uvRect[3] };
+    if (flipX) {
+        finalUV[0] = uvRect[0] + uvRect[2];
+        finalUV[2] = -uvRect[2];
+    }
+
     // We rely on the active ShaderProgram to have a uniform named "uMVP", "uUVRect", "uColor", and "uMode"
-    // However, to keep it loosely coupled for now, we'll assume Game.cpp sets up the shader.
-    // We MUST pass these to the shader here.
-    
     GLint program;
     glGetIntegerv(GL_CURRENT_PROGRAM, &program);
     if (program > 0) {
         glUniformMatrix4fv(glGetUniformLocation(program, "uMVP"), 1, GL_FALSE, mvp.m);
         glUniform4f(glGetUniformLocation(program, "uColor"), color[0], color[1], color[2], color[3]);
-        glUniform4f(glGetUniformLocation(program, "uUVRect"), uvRect[0], uvRect[1], uvRect[2], uvRect[3]);
+        glUniform4f(glGetUniformLocation(program, "uUVRect"), finalUV[0], finalUV[1], finalUV[2], finalUV[3]);
         glUniform1i(glGetUniformLocation(program, "uMode"), uMode_);
         glUniform1f(glGetUniformLocation(program, "uTime"), uTime_);
         // Bind the sprite sampler to texture unit 0

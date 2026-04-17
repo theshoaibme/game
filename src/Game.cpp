@@ -67,6 +67,13 @@ bool Game::init() {
       "assets/textures/character/default/hero/root.png", "hero_root");
   ecs_.addComponent(player_, playerRender);
 
+  DirectionComponent playerDir;
+  playerDir.direction = Direction::Left; // Hero on right side should face Left initially
+  ecs_.addComponent(player_, playerDir);
+
+  CombatComponent playerCombat;
+  ecs_.addComponent(player_, playerCombat);
+
   VelocityComponent playerVel;
   ecs_.addComponent(player_, playerVel);
 
@@ -83,6 +90,18 @@ bool Game::init() {
   ResourceManager::getInstance().loadTexture(
       "assets/textures/character/default/enemy/root.png", "enemy_root");
   ecs_.addComponent(enemy_, enemyRender);
+
+  DirectionComponent enemyDir;
+  enemyDir.direction = Direction::Right; // Enemy on left side should face Right initially
+  ecs_.addComponent(enemy_, enemyDir);
+
+  AIComponent enemyAI;
+  enemyAI.state = AIState::Chase;
+  enemyAI.attackRange = 1.8f;
+  ecs_.addComponent(enemy_, enemyAI);
+
+  CombatComponent enemyCombat;
+  ecs_.addComponent(enemy_, enemyCombat);
 
   VelocityComponent enemyVel;
   ecs_.addComponent(enemy_, enemyVel);
@@ -101,6 +120,16 @@ bool Game::init() {
       "assets/textures/character/jump/enemy/frame_2.png", "enemy_jump_2");
   ResourceManager::getInstance().loadTexture(
       "assets/textures/character/jump/enemy/frame_3.png", "enemy_jump_3");
+
+  // Load Kick Textures
+  for (int i = 1; i <= 5; ++i) {
+    ResourceManager::getInstance().loadTexture(
+        ("assets/textures/character/kick/hero/frame_" + std::to_string(i) + ".png").c_str(),
+        "hero_kick_" + std::to_string(i));
+    ResourceManager::getInstance().loadTexture(
+        ("assets/textures/character/kick/enemy/frame_" + std::to_string(i) + ".png").c_str(),
+        "enemy_kick_" + std::to_string(i));
+  }
 
   return true;
 }
@@ -151,35 +180,45 @@ void Game::update(float dt) {
       // Update Texture based on State
       if (ecs_.hasComponent<SpriteComponent>(i)) {
         auto &sprite = ecs_.getComponent<SpriteComponent>(i);
-        if (i == player_) {
-          if (vel.isGrounded) {
-            sprite.textureName = "hero_root";
-          } else {
-            // 3-Frame Jump Logic based on Velocity
-            if (vel.velocity.y > 5.0f)
-              sprite.textureName = "hero_jump_1";
-            else if (vel.velocity.y < -5.0f)
-              sprite.textureName = "hero_jump_3";
-            else
-              sprite.textureName = "hero_jump_2";
-          }
-        } else if (i == enemy_) {
-          if (vel.isGrounded) {
-            sprite.textureName = "enemy_root";
-          } else {
-            if (vel.velocity.y > 5.0f)
-              sprite.textureName = "enemy_jump_1";
-            else if (vel.velocity.y < -5.0f)
-              sprite.textureName = "enemy_jump_3";
-            else
-              sprite.textureName = "enemy_jump_2";
-          }
+        
+        bool isAttacking = false;
+        if (ecs_.hasComponent<CombatComponent>(i)) {
+            isAttacking = ecs_.getComponent<CombatComponent>(i).isAttacking;
+        }
+
+        if (!isAttacking) {
+            if (i == player_) {
+              if (vel.isGrounded) {
+                sprite.textureName = "hero_root";
+              } else {
+                // 3-Frame Jump Logic based on Velocity
+                if (vel.velocity.y > 5.0f)
+                  sprite.textureName = "hero_jump_1";
+                else if (vel.velocity.y < -5.0f)
+                  sprite.textureName = "hero_jump_3";
+                else
+                  sprite.textureName = "hero_jump_2";
+              }
+            } else if (i == enemy_) {
+              if (vel.isGrounded) {
+                sprite.textureName = "enemy_root";
+              } else {
+                if (vel.velocity.y > 5.0f)
+                  sprite.textureName = "enemy_jump_1";
+                else if (vel.velocity.y < -5.0f)
+                  sprite.textureName = "enemy_jump_3";
+                else
+                  sprite.textureName = "enemy_jump_2";
+              }
+            }
         }
       }
     }
   }
 
   animSystem_.update(dt, ecs_, entities_);
+  orientSystem_.update(ecs_, entities_);
+  aiSystem_.update(dt, ecs_, entities_, player_);
 }
 
 void Game::render() {
@@ -207,9 +246,9 @@ void Game::renderWorld() {
   spriteRenderer_.begin(projection * view);
   spriteRenderer_.setTime(gameTime_);
 
-  // 0. Background Layer (Drawn First - Always at bottom)
+  // 0. Background Layer (Drawn First - Static)
   glDisable(GL_DEPTH_TEST);
-  backgroundRenderer_.draw(spriteRenderer_, math::Vec2(camPos.x, camPos.y));
+  backgroundRenderer_.draw(spriteRenderer_, math::Vec2(0.0f, 0.0f));
 
   glEnable(GL_DEPTH_TEST);
 
@@ -226,7 +265,7 @@ void Game::renderWorld() {
           ResourceManager::getInstance().getTexture(sprite.textureName);
       spriteRenderer_.draw(tex, trans.position,
                            math::Vec2(trans.scale.x, trans.scale.y),
-                           trans.rotation.z, color, sprite.uvRect);
+                           trans.rotation.z, color, sprite.uvRect, sprite.flipX);
     }
   }
 
@@ -244,10 +283,18 @@ void Game::handleInput(int key, int action) {
 
   float speed = 0.5f;
   if (action == 1) { // Pressed
-    if (key == 'a' || key == 'A')
+    if (key == 'a' || key == 'A') {
       trans.position.x -= speed;
-    if (key == 'd' || key == 'D')
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Left;
+      }
+    }
+    if (key == 'd' || key == 'D') {
       trans.position.x += speed;
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Right;
+      }
+    }
 
     // Jump
     if (key == 32) { // Space
@@ -264,6 +311,28 @@ void Game::handleInput(int key, int action) {
           vel.velocity.y = 12.0f;
           vel.isGrounded = false;
         }
+      }
+    }
+  }
+}
+
+void Game::handleSpecialInput(int key, int action) {
+  if (!ecs_.hasComponent<TransformComponent>(player_))
+    return;
+  auto &trans = ecs_.getComponent<TransformComponent>(player_);
+  float speed = 0.5f;
+
+  if (action == 1) { // Pressed
+    if (key == GLUT_KEY_LEFT) {
+      trans.position.x -= speed;
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Left;
+      }
+    }
+    if (key == GLUT_KEY_RIGHT) {
+      trans.position.x += speed;
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Right;
       }
     }
   }

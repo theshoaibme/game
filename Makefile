@@ -21,6 +21,8 @@ SRC = $(SRC_DIR)/main.cpp \
       $(SRC_DIR)/ParallaxSystem.cpp \
       $(SRC_DIR)/StageRenderer.cpp \
       $(SRC_DIR)/BackgroundRenderer.cpp \
+      $(SRC_DIR)/OrientationSystem.cpp \
+      $(SRC_DIR)/AISystem.cpp \
       $(SRC_DIR)/HUD.cpp \
       $(SRC_DIR)/ShaderProgram.cpp
 

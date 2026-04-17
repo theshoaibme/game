@@ -14,6 +14,7 @@ struct SpriteComponent {
     std::string textureName;
     float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    bool flipX = false;
 };
 
 struct VelocityComponent {
@@ -38,4 +39,27 @@ struct SkeletonComponent {
     };
     std::vector<Bone> bones;
     std::string atlasName;
+};
+
+enum class Direction {
+    Left,
+    Right
+};
+
+struct DirectionComponent {
+    Direction direction = Direction::Right;
+};
+
+enum class AIState {
+    Idle,
+    Chase,
+    Attack,
+    Cooldown
+};
+
+struct AIComponent {
+    AIState state = AIState::Idle;
+    float stateTimer = 0.0f;
+    float attackRange = 2.0f;
+    float detectionRange = 15.0f;
 };

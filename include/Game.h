@@ -14,6 +14,8 @@
 #include "SpriteBatcher.h"
 #include "ResourceManager.h"
 #include "AnimationSystem.h"
+#include "OrientationSystem.h"
+#include "AISystem.h"
 #include "SkeletonSystem.h"
 #include "CustomMath.h"
 #include "ParallaxSystem.h"
@@ -30,6 +32,7 @@ public:
     void render();
     
     void handleInput(int key, int action);
+    void handleSpecialInput(int key, int action);
     void shutdown();
 
 private:
@@ -42,6 +45,8 @@ private:
     ECSCoordinator ecs_;
     SpriteBatcher spriteRenderer_;
     AnimationSystem animSystem_;
+    OrientationSystem orientSystem_;
+    AISystem aiSystem_;
     SkeletonSystem skelSystem_;
     ParallaxSystem parallaxSystem_;
     StageRenderer stageRenderer_;
