@@ -115,3 +115,132 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
         cursorX += 0.025f * scale;
     }
 }
+
+void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy) {
+    glUseProgram(0);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+
+    bool playerAlive = true;
+    bool enemyAlive = true;
+
+    if (ecs.hasComponent<HealthComponent>(player)) {
+        playerAlive = ecs.getComponent<HealthComponent>(player).isAlive;
+    }
+    if (ecs.hasComponent<HealthComponent>(enemy)) {
+        enemyAlive = ecs.getComponent<HealthComponent>(enemy).isAlive;
+    }
+
+    // --- VICTORY / DEFEAT MESSAGE ---
+    if (!enemyAlive || !playerAlive) {
+        glDisable(GL_TEXTURE_2D);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, 1280, 0, 720, -1, 1);
+        
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        
+        glColor3f(1.0f, 1.0f, 1.0f);
+        std::string msg = !enemyAlive ? "YOU WIN" : "GAME OVER";
+        glRasterPos2i(640 - (msg.length() * 5), 360);
+        for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+        
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(GL_MODELVIEW);
+        glEnable(GL_TEXTURE_2D);
+    }
+
+    // --- ATTACK BUTTONS (RIGHT SIDE) ---
+    if (playerAlive) {
+        glDisable(GL_TEXTURE_2D);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, 1280, 0, 720, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+
+        std::string attacks[] = {"KICK", "PUNCH", "KNIFE", "GUN"};
+        float iconColors[][3] = {
+            {0.6f, 0.3f, 0.1f}, // Boot (Brown)
+            {0.9f, 0.7f, 0.5f}, // Fist (Flesh)
+            {0.7f, 0.8f, 0.9f}, // Knife (Steel)
+            {0.3f, 0.3f, 0.3f}  // Gun (Gray)
+        };
+        int activeIdx = (int)ecs.getComponent<CombatComponent>(player).activeAttack;
+
+        for (int j = 0; j < 4; ++j) {
+            int bx = 1210;
+            int by = 670 - (j * 35);
+
+            if (activeIdx == j) glColor3f(0.8f, 0.1f, 0.1f);
+            else glColor3f(0.15f, 0.15f, 0.15f);
+            
+            glBegin(GL_QUADS);
+            glVertex2i(bx, by); glVertex2i(bx + 50, by);
+            glVertex2i(bx + 50, by + 25); glVertex2i(bx, by + 25);
+            glEnd();
+
+            glColor3fv(iconColors[j]);
+            glBegin(GL_QUADS);
+            glVertex2i(bx + 3, by + 3); glVertex2i(bx + 18, by + 3);
+            glVertex2i(bx + 18, by + 22); glVertex2i(bx + 3, by + 22);
+            glEnd();
+
+            glColor3f(1.0f, 1.0f, 1.0f);
+            std::string labels[] = {"Kick", "Punch", "Knife", "Gun"};
+            glRasterPos2i(bx + 21, by + 9);
+            for (char c : labels[j]) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_10, c);
+        }
+
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(GL_MODELVIEW);
+        glEnable(GL_TEXTURE_2D);
+    }
+
+    // --- BOTTOM INSTRUCTIONS ---
+    if (playerAlive) {
+        glDisable(GL_TEXTURE_2D);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, 1280, 0, 720, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+
+        glColor3f(0.8f, 0.8f, 0.8f);
+        std::string inst = "WASD: MOVE | SHIFT: RUN | F/J: ATTACK | 1-4: SELECT ATTACK";
+        glRasterPos2i(420, 25); 
+        for (char c : inst) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(GL_MODELVIEW);
+        glEnable(GL_TEXTURE_2D);
+    }
+    glEnable(GL_DEPTH_TEST);
+}
+
+bool HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player) {
+    if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+        int hudY = 720 - y;
+        if (x >= 1210 && x <= 1260) {
+            if (hudY >= 670 && hudY <= 695) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Kick;
+            else if (hudY >= 635 && hudY <= 660) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Punch;
+            else if (hudY >= 600 && hudY <= 625) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Knife;
+            else if (hudY >= 565 && hudY <= 590) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Gun;
+            return true;
+        }
+    }
+    return false;
+}

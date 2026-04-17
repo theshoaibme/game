@@ -30,11 +30,18 @@ struct ArmorComponent {
     math::Vec4 uvBoots = {0.24f, 1.0f - 0.35f, 0.11f, 0.11f};
 };
 
+#include "ECS.h"
+#include "Components.h"
+
 class HUD {
 public:
     void init(GLuint uiAtlas);
     void draw(SpriteBatcher& batcher, int health, int coins, float gameTime);
     void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
+    
+    // New unified render and interaction logic
+    void render(ECSCoordinator& ecs, Entity player, Entity enemy);
+    bool handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player);
 
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);
