@@ -1,5 +1,9 @@
 #include "../include/Camera.h"
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#else
 #include <GL/glut.h>
+#endif
 
 Camera::Camera(math::Vec3 position) 
     : position_(position), target_({0.0f, 0.0f, 0.0f}), up_({0.0f, 1.0f, 0.0f}) {}

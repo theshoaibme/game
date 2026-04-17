@@ -1,33 +1,31 @@
-#version 330 core
-in vec2 TexCoords;
-in vec4 Color;
+#version 120
 
-out vec4 FragColor;
+varying vec2 TexCoords;
+varying vec4 Color;
 
 uniform sampler2D sprite;
-uniform int uMode; // 0: Texture, 1: Gradient (unused), 2: Animated Cloud Overlay, 3: Background Texture (no chroma-key)
+uniform int uMode; 
 uniform float uTime;
 
 void main() {
-    if (uMode == 3) {
-        // Mode 3: Direct background texture with NO chroma-key (clean full-screen quad)
-        vec4 texColor = texture(sprite, TexCoords);
-        FragColor = texColor * Color;
-        return;
-    }
+    vec4 fragOut;
 
-    if (uMode == 0 || uMode == 2) {
+    if (uMode == 3) {
+        // Mode 3: Direct background texture with NO chroma-key
+        vec4 texColor = texture2D(sprite, TexCoords);
+        fragOut = texColor * Color;
+    } else if (uMode == 0 || uMode == 2) {
         vec2 uv = TexCoords;
         
-        // Mode 2: Animated Cloud "Wispiness" - shifts UVs slightly for organic movement
+        // Mode 2: Animated Cloud "Wispiness"
         if (uMode == 2) {
             float noise = sin(uv.x * 10.0 + uTime * 2.0) * 0.02 + sin(uv.y * 15.0 - uTime * 1.5) * 0.02;
             uv += vec2(noise, noise);
         }
 
-        vec4 texColor = texture(sprite, uv);
+        vec4 texColor = texture2D(sprite, uv);
         
-        // Chroma-Key for Magenta (#FF00FF) - removes background from sprite sheets
+        // Chroma-Key for Magenta (#FF00FF and variations used in sheets)
         float magentaDist = length(texColor.rgb - vec3(1.0, 0.0, 1.0));
         if (magentaDist < 0.75) {
             discard;
@@ -36,28 +34,32 @@ void main() {
             discard;
         }
 
-        // Mode 2: Subtle alpha fade for drifting look
+        // Mode 2: Subtle alpha fade
         if (uMode == 2) {
             float drift = sin(uTime * 0.5 + uv.x * 5.0) * 0.15 + 0.85;
             texColor.a *= drift;
         }
 
-        FragColor = texColor * Color;
+        fragOut = texColor * Color;
     } else {
         // Mode 1: Fallback banded sunset gradient
-        vec3 colorTop    = vec3(0.49, 0.11, 0.17); // Maroon
-        vec3 colorMiddle = vec3(1.00, 0.38, 0.13); // Orange
-        vec3 colorBottom = vec3(1.00, 0.70, 0.20); // Yellow-Orange
+        vec3 colorTop    = vec3(0.49, 0.11, 0.17); 
+        vec3 colorMiddle = vec3(1.00, 0.38, 0.13); 
+        vec3 colorBottom = vec3(1.00, 0.70, 0.20); 
         
-        vec3 finalColor = mix(
-            mix(colorTop, colorMiddle, smoothstep(0.7, 0.35, TexCoords.y)),
-            colorBottom,
-            smoothstep(0.35, 0.0, TexCoords.y)
-        );
+        float t = TexCoords.y;
+        vec3 finalColor;
+        if (t > 0.5) {
+            finalColor = mix(colorMiddle, colorTop, (t - 0.5) * 2.0);
+        } else {
+            finalColor = mix(colorBottom, colorMiddle, t * 2.0);
+        }
         
-        FragColor = vec4(finalColor, 1.0);
+        fragOut = vec4(finalColor, 1.0);
     }
     
-    if (FragColor.a < 0.01)
+    if (fragOut.a < 0.01)
         discard;
+
+    gl_FragColor = fragOut;
 }

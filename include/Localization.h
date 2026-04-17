@@ -31,11 +31,19 @@ public:
     }
 
     void init() {
-        // English Only
+        // English
         strings_[Language::English]["title"] = "PIXEL PEAK DESCENT";
         strings_[Language::English]["score"] = "SCORE";
         strings_[Language::English]["gameover"] = "GAME OVER";
         strings_[Language::English]["lives"] = "LIVES";
+        strings_[Language::English]["bangladesh"] = "Bangladesh Arena";
+
+        // Bengali (Bangla Support)
+        strings_[Language::Bengali]["title"] = "পিক্সেল পিক ডিসেন্ট";
+        strings_[Language::Bengali]["score"] = "স্কোর";
+        strings_[Language::Bengali]["gameover"] = "খেলা শেষ";
+        strings_[Language::Bengali]["lives"] = "জীবন";
+        strings_[Language::Bengali]["bangladesh"] = "বাংলাদেশি রণাঙ্গন";
     }
 
 private:

@@ -16,9 +16,27 @@ bool SpriteBatcher::init() {
         -0.5f,  0.5f,  0.0f, 1.0f
     };
 
+#ifdef __APPLE__
+    glGenVertexArraysAPPLE(1, &vao_);
+#else
     glGenVertexArrays(1, &vao_);
+#endif
     glGenBuffers(1, &vbo_);
 
+#ifdef __APPLE__
+    glBindVertexArrayAPPLE(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    // Position attribute
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    // TexCoords attribute
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+
+    glBindVertexArrayAPPLE(0);
+#else
     glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
@@ -31,6 +49,7 @@ bool SpriteBatcher::init() {
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
 
     glBindVertexArray(0);
+#endif
     return true;
 }
 
@@ -88,9 +107,15 @@ void SpriteBatcher::draw(GLuint texture,
         glUniform1i(glGetUniformLocation(program, "sprite"), 0);
     }
 
+#ifdef __APPLE__
+    glBindVertexArrayAPPLE(vao_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glBindVertexArrayAPPLE(0);
+#else
     glBindVertexArray(vao_);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
+#endif
 
     if (uMode_ == 0) glDisable(GL_TEXTURE_2D);
 }

@@ -1,6 +1,10 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude
-LDFLAGS = -lglut -lGL -lGLU
+ifeq ($(shell uname), Darwin)
+    LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL
+else
+    LDFLAGS = -lglut -lGL -lGLU
+endif
 
 SRC_DIR = src
 OBJ_DIR = src

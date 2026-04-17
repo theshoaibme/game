@@ -1,4 +1,9 @@
 #include "ParallaxSystem.h"
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#else
+#include <GL/glut.h>
+#endif
 
 void ParallaxSystem::init(GLuint farTexture, GLuint nearTexture) {
     farTex_ = farTexture;

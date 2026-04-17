@@ -1,8 +1,17 @@
 #include "Game.h"
 #include <iostream>
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
 #include <GL/gl.h>
+#endif
+#ifdef __APPLE__
+#include <OpenGL/glu.h>
+#include <GLUT/glut.h>
+#else
 #include <GL/glu.h>
 #include <GL/glut.h>
+#endif
 #include "Localization.h"
 #include "HUD.h"
 
@@ -17,10 +26,12 @@ bool Game::init() {
     std::cout << "[GAME] Initializing High-Fidelity Engine..." << std::endl;
 
     LocalizationManager::getInstance().init();
+    LocalizationManager::getInstance().setLanguage(LocalizationManager::Language::Bengali);
     if (!spriteRenderer_.init()) return false;
     
     ResourceManager& rm = ResourceManager::getInstance();
-    rm.loadTexture("assets/textures/background_final.png", "background");
+    rm.loadTexture("assets/textures/background/background_1.png", "background_1");
+    rm.loadTexture("assets/textures/background/background_2.png", "background_2");
     rm.loadTexture("assets/textures/mountain_elements.png", "mountain_elements");
     rm.loadTexture("assets/textures/citadel_tiles.png", "citadel_tiles");
     rm.loadTexture("assets/textures/shadowstrike_pixel_peak_ui_atlas_1776348544500.png", "ui_atlas");
@@ -35,13 +46,18 @@ bool Game::init() {
 
     gHud.init(rm.getTexture("ui_atlas"));
     
-    // Background Initialization
-    backgroundRenderer_.init("assets/textures/background_final.png");
-    backgroundRenderer_.setParallaxScale(0.3f);  // Slow parallax for background
+    // Background Initialization (Layers)
+    std::vector<const char*> bgLayers = {
+        "assets/textures/background/background_1.png",
+        "assets/textures/background/background_2.png"
+    };
+    backgroundRenderer_.init(bgLayers);
+    backgroundRenderer_.setParallaxScale(0.1f);  // Slow parallax for deep background
     
     // Parallax: Layer 1 = full background image, Layer 2 = animated cloud sprites
     parallaxSystem_.init(rm.getTexture("mountain_elements"), 0);
-    parallaxSystem_.initBackground(rm.getTexture("background"));
+    // Disabling parallaxSystem background to use multi-layered BackgroundRenderer instead
+    parallaxSystem_.initBackground(0);
     stageRenderer_.init(rm.getTexture("citadel_tiles"));
     
     // 4. Setup Entities (100% Layout Match)

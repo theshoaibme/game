@@ -4,8 +4,14 @@
 #include <iostream>
 #include <sstream>
 
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
 #include <GL/gl.h>
+#endif
+#ifndef __APPLE__
 #include <GL/glext.h>
+#endif
 
 ShaderProgram::~ShaderProgram() {
     if (programId_ != 0) {
@@ -32,6 +38,13 @@ bool ShaderProgram::loadFromFile(const std::string& vertPath, const std::string&
     programId_ = glCreateProgram();
     glAttachShader(programId_, vertShader);
     glAttachShader(programId_, fragShader);
+
+    // Bind common attribute locations for GLSL 1.20
+    glBindAttribLocation(programId_, 0, "aPos");
+    glBindAttribLocation(programId_, 1, "aTexCoords");
+    glBindAttribLocation(programId_, 1, "aTexCoord"); // Match both names
+    glBindAttribLocation(programId_, 2, "aNormal");
+
     glLinkProgram(programId_);
 
     GLint linked = GL_FALSE;

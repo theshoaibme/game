@@ -1,4 +1,9 @@
+#define GL_SILENCE_DEPRECATION
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#else
 #include <GL/glut.h>
+#endif
 #include <iostream>
 #include <chrono>
 
@@ -28,8 +33,26 @@ void idle() {
 }
 
 void reshape(int w, int h) {
-    glViewport(0, 0, w, h);
-    // Camera aspect ratio update logic will go here
+    float targetAspect = 16.0f / 9.0f;
+    float currentAspect = (float)w / (float)h;
+
+    int viewW, viewH, viewX, viewY;
+
+    if (currentAspect > targetAspect) {
+        // Window is wider than 16:9 - Pillarboxing
+        viewH = h;
+        viewW = (int)(h * targetAspect);
+        viewX = (w - viewW) / 2;
+        viewY = 0;
+    } else {
+        // Window is taller than 16:9 - Letterboxing
+        viewW = w;
+        viewH = (int)(w / targetAspect);
+        viewX = 0;
+        viewY = (h - viewH) / 2;
+    }
+
+    glViewport(viewX, viewY, viewW, viewH);
 }
 
 void keyboard(unsigned char key, int /*x*/, int /*y*/) {

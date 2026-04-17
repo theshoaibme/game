@@ -1,9 +1,10 @@
-#version 330 core
-layout (location = 0) in vec2 aPos;
-layout (location = 1) in vec2 aTexCoords;
+#version 120
 
-out vec2 TexCoords;
-out vec4 Color;
+attribute vec2 aPos;
+attribute vec2 aTexCoords;
+
+varying vec2 TexCoords;
+varying vec4 Color;
 
 uniform mat4 uMVP;
 uniform vec4 uUVRect; // [x, y, w, h]
@@ -20,11 +21,10 @@ void main() {
     }
 
     // Transform coordinates based on uvRect
-    // TexCoords mapping: [0, 1] -> [uUVRect.x, uUVRect.x + uUVRect.z]
     // For Mode 3 (backgrounds), flip Y to match image orientation
     float texY = aTexCoords.y;
     if (uMode == 3) {
-        texY = 1.0 - aTexCoords.y;  // Flip for background textures
+        texY = 1.0 - aTexCoords.y;
     }
     
     TexCoords = vec2(

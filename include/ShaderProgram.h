@@ -3,8 +3,14 @@
 #include <string>
 
 #define GL_GLEXT_PROTOTYPES
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
 #include <GL/gl.h>
+#endif
+#ifndef __APPLE__
 #include <GL/glext.h>
+#endif
 #include "SpriteBatcher.h"
 #include "CustomMath.h"
 
