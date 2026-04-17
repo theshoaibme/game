@@ -55,8 +55,8 @@ bool Game::init() {
   // Character Initialization (Hero on Right, Enemy on Left - at Screen Edges)
   player_ = ecs_.createEntity();
   TransformComponent playerTrans;
-  playerTrans.position = {6.3f, -1.55f, 0.0f}; // Increased transparent gap
-  playerTrans.scale = {2.0f, 4.0f, 1.0f};       // 1:2 aspect ratio
+  playerTrans.position = {6.3f, -1.95f, 0.0f}; // Grounded at -3.45 with 3.0h
+  playerTrans.scale = {1.5f, 3.0f, 1.0f};       // Reduced size
   ecs_.addComponent(player_, playerTrans);
 
   SpriteComponent playerRender;
@@ -67,10 +67,13 @@ bool Game::init() {
       "assets/textures/character/default/hero/root.png", "hero_root");
   ecs_.addComponent(player_, playerRender);
 
+  VelocityComponent playerVel;
+  ecs_.addComponent(player_, playerVel);
+
   enemy_ = ecs_.createEntity();
   TransformComponent enemyTrans;
-  enemyTrans.position = {-6.3f, -1.65f, 0.0f}; // Far Left
-  enemyTrans.scale = {2.0f, 4.0f, 1.0f};       // 1:2 aspect ratio
+  enemyTrans.position = {-6.3f, -1.95f, 0.0f}; // Far Left
+  enemyTrans.scale = {1.5f, 3.0f, 1.0f};       // Reduced size
   ecs_.addComponent(enemy_, enemyTrans);
 
   SpriteComponent enemyRender;
@@ -80,6 +83,15 @@ bool Game::init() {
   ResourceManager::getInstance().loadTexture(
       "assets/textures/character/default/enemy/root.png", "enemy_root");
   ecs_.addComponent(enemy_, enemyRender);
+
+  VelocityComponent enemyVel;
+  ecs_.addComponent(enemy_, enemyVel);
+
+  // Load Jump Textures (Placeholders using root textures)
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/hero/root.png", "hero_jump");
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/enemy/root.png", "enemy_jump");
 
   return true;
 }
@@ -97,6 +109,46 @@ void Game::update(float dt) {
     camera_.setPosition({camera_.getPosition().x +
                              (targetX - camera_.getPosition().x) * 2.0f * dt,
                          camera_.getPosition().y, 10.0f});
+  }
+
+  // Physics / Gravity System
+  const float gravity = 25.0f;
+  const float groundY = -3.48f; // Raised ground level for more padding
+
+  for (Entity i = 0; i < MAX_ENTITIES; ++i) {
+    if (ecs_.hasComponent<TransformComponent>(i) &&
+        ecs_.hasComponent<VelocityComponent>(i)) {
+      auto &trans = ecs_.getComponent<TransformComponent>(i);
+      auto &vel = ecs_.getComponent<VelocityComponent>(i);
+
+      // Apply Gravity
+      if (!vel.isGrounded) {
+        vel.velocity.y -= gravity * dt;
+      }
+
+      // Update Position
+      trans.position.y += vel.velocity.y * dt;
+
+      // Ground Check
+      float feetY = trans.position.y - (trans.scale.y * 0.5f);
+      if (feetY <= groundY) {
+        trans.position.y = groundY + (trans.scale.y * 0.5f);
+        vel.velocity.y = 0.0f;
+        vel.isGrounded = true;
+      } else {
+        vel.isGrounded = false;
+      }
+
+      // Update Texture based on State
+      if (ecs_.hasComponent<SpriteComponent>(i)) {
+        auto &sprite = ecs_.getComponent<SpriteComponent>(i);
+        if (i == player_) {
+          sprite.textureName = vel.isGrounded ? "hero_root" : "hero_jump";
+        } else if (i == enemy_) {
+          sprite.textureName = vel.isGrounded ? "enemy_root" : "enemy_jump";
+        }
+      }
+    }
   }
 
   animSystem_.update(dt, ecs_, entities_);
@@ -169,13 +221,20 @@ void Game::handleInput(int key, int action) {
     if (key == 'd' || key == 'D')
       trans.position.x += speed;
 
-    // Trigger Combat
-    if (key == 'j' || key == 'J') {
-      if (ecs_.hasComponent<CombatComponent>(player_)) {
-        auto &combat = ecs_.getComponent<CombatComponent>(player_);
-        if (!combat.isAttacking) {
-          combat.isAttacking = true;
-          combat.attackTimer = combat.attackDuration;
+    // Jump
+    if (key == 32) { // Space
+      if (ecs_.hasComponent<VelocityComponent>(player_)) {
+        auto &vel = ecs_.getComponent<VelocityComponent>(player_);
+        if (vel.isGrounded) {
+          vel.velocity.y = 12.0f;
+          vel.isGrounded = false;
+        }
+      }
+      if (ecs_.hasComponent<VelocityComponent>(enemy_)) {
+        auto &vel = ecs_.getComponent<VelocityComponent>(enemy_);
+        if (vel.isGrounded) {
+          vel.velocity.y = 12.0f;
+          vel.isGrounded = false;
         }
       }
     }

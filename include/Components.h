@@ -16,6 +16,11 @@ struct SpriteComponent {
     float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 };
 
+struct VelocityComponent {
+    math::Vec3 velocity = {0.0f, 0.0f, 0.0f};
+    bool isGrounded = false;
+};
+
 struct CombatComponent {
     bool isAttacking = false;
     float attackTimer = 0.0f;
