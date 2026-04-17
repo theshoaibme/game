@@ -87,11 +87,20 @@ bool Game::init() {
   VelocityComponent enemyVel;
   ecs_.addComponent(enemy_, enemyVel);
 
-  // Load Jump Textures (Placeholders using root textures)
+  // Load Jump Textures (3 Frames each)
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/hero/root.png", "hero_jump");
+      "assets/textures/character/default/hero/root.png", "hero_jump_1");
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/enemy/root.png", "enemy_jump");
+      "assets/textures/character/default/hero/root.png", "hero_jump_2");
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/hero/root.png", "hero_jump_3");
+
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/enemy/root.png", "enemy_jump_1");
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/enemy/root.png", "enemy_jump_2");
+  ResourceManager::getInstance().loadTexture(
+      "assets/textures/character/default/enemy/root.png", "enemy_jump_3");
 
   return true;
 }
@@ -143,9 +152,28 @@ void Game::update(float dt) {
       if (ecs_.hasComponent<SpriteComponent>(i)) {
         auto &sprite = ecs_.getComponent<SpriteComponent>(i);
         if (i == player_) {
-          sprite.textureName = vel.isGrounded ? "hero_root" : "hero_jump";
+          if (vel.isGrounded) {
+            sprite.textureName = "hero_root";
+          } else {
+            // 3-Frame Jump Logic based on Velocity
+            if (vel.velocity.y > 5.0f)
+              sprite.textureName = "hero_jump_1";
+            else if (vel.velocity.y < -5.0f)
+              sprite.textureName = "hero_jump_3";
+            else
+              sprite.textureName = "hero_jump_2";
+          }
         } else if (i == enemy_) {
-          sprite.textureName = vel.isGrounded ? "enemy_root" : "enemy_jump";
+          if (vel.isGrounded) {
+            sprite.textureName = "enemy_root";
+          } else {
+            if (vel.velocity.y > 5.0f)
+              sprite.textureName = "enemy_jump_1";
+            else if (vel.velocity.y < -5.0f)
+              sprite.textureName = "enemy_jump_3";
+            else
+              sprite.textureName = "enemy_jump_2";
+          }
         }
       }
     }
