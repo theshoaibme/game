@@ -79,21 +79,5 @@ void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& 
                 break;
         }
 
-        // Apply kick texture if attacking (Simple state-to-texture mapping)
-        if (ecs.hasComponent<SpriteComponent>(entity)) {
-            auto& sprite = ecs.getComponent<SpriteComponent>(entity);
-            if (ai.state == AIState::Attack) {
-                // Determine which frame to show based on attackTimer
-                if (ecs.hasComponent<CombatComponent>(entity)) {
-                    auto& combat = ecs.getComponent<CombatComponent>(entity);
-                    int frame = 5 - (int)(combat.attackTimer / (combat.attackDuration / 5.0f));
-                    if (frame < 1) frame = 1;
-                    if (frame > 5) frame = 5;
-                    
-                    // Use "enemy_kick_" for anything with AIComponent for now
-                    sprite.textureName = "enemy_kick_" + std::to_string(frame);
-                }
-            }
-        }
     }
 }

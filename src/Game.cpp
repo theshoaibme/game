@@ -63,8 +63,8 @@ bool Game::init() {
   playerRender.textureName = "hero_root";
   playerRender.uvRect[1] = 1.0f;  // Flip Y start
   playerRender.uvRect[3] = -1.0f; // Flip Y height
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/hero/root.png", "hero_root");
+  rm.loadTexture("assets/textures/character/default/hero/root.png", "hero_root");
+  rm.loadTexture("assets/textures/character/default/hero/root_flipped.png", "hero_root_flipped");
   ecs_.addComponent(player_, playerRender);
 
   DirectionComponent playerDir;
@@ -91,8 +91,8 @@ bool Game::init() {
   enemyRender.textureName = "enemy_root";
   enemyRender.uvRect[1] = 1.0f;  // Flip Y start
   enemyRender.uvRect[3] = -1.0f; // Flip Y height
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/enemy/root.png", "enemy_root");
+  rm.loadTexture("assets/textures/character/default/enemy/root.png", "enemy_root");
+  rm.loadTexture("assets/textures/character/default/enemy/root_flipped.png", "enemy_root_flipped");
   ecs_.addComponent(enemy_, enemyRender);
 
   DirectionComponent enemyDir;
@@ -130,18 +130,15 @@ bool Game::init() {
   ResourceManager::getInstance().loadTexture(
       "assets/textures/character/jump/enemy/frame_3.png", "enemy_jump_3");
 
-  // Load Kick Textures
+  // Load Kick Textures (Default and Flipped)
   for (int i = 1; i <= 5; ++i) {
-    ResourceManager::getInstance().loadTexture(
-        ("assets/textures/character/kick/hero/frame_" + std::to_string(i) +
-         ".png")
-            .c_str(),
-        "hero_kick_" + std::to_string(i));
-    ResourceManager::getInstance().loadTexture(
-        ("assets/textures/character/kick/enemy/frame_" + std::to_string(i) +
-         ".png")
-            .c_str(),
-        "enemy_kick_" + std::to_string(i));
+    std::string frame = std::to_string(i);
+    // Hero
+    rm.loadTexture(("assets/textures/character/kick/hero/frame_" + frame + ".png").c_str(), "hero_kick_" + frame);
+    rm.loadTexture(("assets/textures/character/kick/hero/frame_" + frame + "_fliped.png").c_str(), "hero_kick_" + frame + "_fliped");
+    // Enemy
+    rm.loadTexture(("assets/textures/character/kick/enemy/frame_" + frame + ".png").c_str(), "enemy_kick_" + frame);
+    rm.loadTexture(("assets/textures/character/kick/enemy/frame_" + frame + "_fliped.png").c_str(), "enemy_kick_" + frame + "_fliped");
   }
 
   entities_.push_back(player_);
@@ -199,63 +196,23 @@ void Game::update(float dt) {
         vel.isGrounded = false;
       }
 
-      // Update Texture based on State
-      if (ecs_.hasComponent<SpriteComponent>(i)) {
-        auto &sprite = ecs_.getComponent<SpriteComponent>(i);
-
-        bool isAttacking = false;
-        if (ecs_.hasComponent<CombatComponent>(i)) {
-          isAttacking = ecs_.getComponent<CombatComponent>(i).isAttacking;
-        }
-
-        if (isAttacking) {
-          auto &combat = ecs_.getComponent<CombatComponent>(i);
-          float progress = 1.0f - (combat.attackTimer / combat.attackDuration);
-          int frame = (int)(progress * 5.0f);
-          if (frame > 4) frame = 4;
-          if (frame < 1) frame = 0;
-
-          if (i == player_) {
-            sprite.textureName = "hero_kick_" + std::to_string(frame + 1);
-          } else if (i == enemy_) {
-            sprite.textureName = "enemy_kick_" + std::to_string(frame + 1);
-          }
-        } else {
-          if (i == player_) {
-            if (vel.isGrounded) {
-              sprite.textureName = "hero_root";
-            } else {
-              // 3-Frame Jump Logic based on Velocity
-              if (vel.velocity.y > 5.0f)
-                sprite.textureName = "hero_jump_1";
-              else if (vel.velocity.y < -5.0f)
-                sprite.textureName = "hero_jump_3";
-              else
-                sprite.textureName = "hero_jump_2";
-            }
-          } else if (i == enemy_) {
-            if (vel.isGrounded) {
-              sprite.textureName = "enemy_root";
-            } else {
-              if (vel.velocity.y > 5.0f)
-                sprite.textureName = "enemy_jump_1";
-              else if (vel.velocity.y < -5.0f)
-                sprite.textureName = "enemy_jump_3";
-              else
-                sprite.textureName = "enemy_jump_2";
-            }
-          }
-        }
-      }
     }
   }
 
+  // Check for Game Over state
+  bool gameOver = false;
+  if (ecs_.hasComponent<HealthComponent>(player_) && !ecs_.getComponent<HealthComponent>(player_).isAlive) gameOver = true;
+  if (ecs_.hasComponent<HealthComponent>(enemy_) && !ecs_.getComponent<HealthComponent>(enemy_).isAlive) gameOver = true;
+
   animSystem_.update(dt, ecs_, entities_);
   orientSystem_.update(ecs_, entities_);
-  aiSystem_.update(dt, ecs_, entities_, player_);
+
+  if (!gameOver) {
+      aiSystem_.update(dt, ecs_, entities_, player_);
+  }
 
   // --- REAL-LIFE PLAYER CONTROLS ---
-  if (ecs_.hasComponent<HealthComponent>(player_) && 
+  if (!gameOver && ecs_.hasComponent<HealthComponent>(player_) && 
       ecs_.getComponent<HealthComponent>(player_).isAlive) {
     auto &pTrans = ecs_.getComponent<TransformComponent>(player_);
     auto &pVel = ecs_.getComponent<VelocityComponent>(player_);
@@ -369,10 +326,15 @@ void Game::renderWorld() {
   }
 
   // 2. Health Bars
+  bool isGameOver = false;
+  if (ecs_.hasComponent<HealthComponent>(player_) && !ecs_.getComponent<HealthComponent>(player_).isAlive) isGameOver = true;
+  if (ecs_.hasComponent<HealthComponent>(enemy_) && !ecs_.getComponent<HealthComponent>(enemy_).isAlive) isGameOver = true;
+
   spriteRenderer_.setMode(1); // Flat color mode
-  for (Entity i = 0; i < MAX_ENTITIES; ++i) {
-    if (ecs_.hasComponent<TransformComponent>(i) &&
-        ecs_.hasComponent<HealthComponent>(i)) {
+  if (!isGameOver) {
+    for (Entity i = 0; i < MAX_ENTITIES; ++i) {
+      if (ecs_.hasComponent<TransformComponent>(i) &&
+          ecs_.hasComponent<HealthComponent>(i)) {
       auto &trans = ecs_.getComponent<TransformComponent>(i);
       auto &health = ecs_.getComponent<HealthComponent>(i);
 
@@ -401,6 +363,7 @@ void Game::renderWorld() {
       fgPos.x -= (1.0f - healthPercent) * (barWidth * 0.5f); // Shift to keep left-aligned
       spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, 0.3f),
                            0.0f, fgColor, fullUV, false);
+      }
     }
   }
   spriteRenderer_.setMode(0); // Back to texture mode
