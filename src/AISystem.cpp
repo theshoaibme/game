@@ -33,7 +33,7 @@ void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& 
                     ai.stateTimer = 0.5f; 
                 } else {
                     float moveDir = (diffX > 0) ? 1.0f : -1.0f;
-                    trans.position.x += moveDir * 8.0f * dt; 
+                    trans.position.x += moveDir * 5.0f * dt; 
 
                     // Auto-Jump Logic: jump if player is above or just randomly to close distance
                     if (ecs.hasComponent<VelocityComponent>(entity)) {

@@ -55,8 +55,8 @@ bool Game::init() {
   // Character Initialization (Hero on Right, Enemy on Left - at Screen Edges)
   player_ = ecs_.createEntity();
   TransformComponent playerTrans;
-  playerTrans.position = {6.3f, -1.95f, 0.0f}; // Grounded at -3.45 with 3.0h
-  playerTrans.scale = {1.5f, 3.0f, 1.0f};       // Reduced size
+  playerTrans.position = {11.0f, -8.5f, 0.0f}; // Further Right, Grounded at -13.0 with 9.0h
+  playerTrans.scale = {4.5f, 9.0f, 1.0f};       // Increased size
   ecs_.addComponent(player_, playerTrans);
 
   SpriteComponent playerRender;
@@ -68,7 +68,8 @@ bool Game::init() {
   ecs_.addComponent(player_, playerRender);
 
   DirectionComponent playerDir;
-  playerDir.direction = Direction::Left; // Hero on right side should face Left initially
+  playerDir.direction =
+      Direction::Left; // Hero on right side should face Left initially
   ecs_.addComponent(player_, playerDir);
 
   CombatComponent playerCombat;
@@ -79,8 +80,8 @@ bool Game::init() {
 
   enemy_ = ecs_.createEntity();
   TransformComponent enemyTrans;
-  enemyTrans.position = {-6.3f, -1.95f, 0.0f}; // Far Left
-  enemyTrans.scale = {1.5f, 3.0f, 1.0f};       // Reduced size
+  enemyTrans.position = {-11.0f, -8.5f, 0.0f}; // Further Left
+  enemyTrans.scale = {4.5f, 9.0f, 1.0f};       // Increased size
   ecs_.addComponent(enemy_, enemyTrans);
 
   SpriteComponent enemyRender;
@@ -92,7 +93,8 @@ bool Game::init() {
   ecs_.addComponent(enemy_, enemyRender);
 
   DirectionComponent enemyDir;
-  enemyDir.direction = Direction::Right; // Enemy on left side should face Right initially
+  enemyDir.direction =
+      Direction::Right; // Enemy on left side should face Right initially
   ecs_.addComponent(enemy_, enemyDir);
 
   AIComponent enemyAI;
@@ -124,10 +126,14 @@ bool Game::init() {
   // Load Kick Textures
   for (int i = 1; i <= 5; ++i) {
     ResourceManager::getInstance().loadTexture(
-        ("assets/textures/character/kick/hero/frame_" + std::to_string(i) + ".png").c_str(),
+        ("assets/textures/character/kick/hero/frame_" + std::to_string(i) +
+         ".png")
+            .c_str(),
         "hero_kick_" + std::to_string(i));
     ResourceManager::getInstance().loadTexture(
-        ("assets/textures/character/kick/enemy/frame_" + std::to_string(i) + ".png").c_str(),
+        ("assets/textures/character/kick/enemy/frame_" + std::to_string(i) +
+         ".png")
+            .c_str(),
         "enemy_kick_" + std::to_string(i));
   }
 
@@ -145,7 +151,7 @@ void Game::update(float dt) {
 
   // Physics / Gravity System
   const float gravity = 25.0f;
-  const float groundY = -3.48f; // Raised ground level for more padding
+  const float groundY = -13.0f; // Lowered further to reach visual floor bottom
 
   for (Entity i = 0; i < MAX_ENTITIES; ++i) {
     if (ecs_.hasComponent<TransformComponent>(i) &&
@@ -174,37 +180,37 @@ void Game::update(float dt) {
       // Update Texture based on State
       if (ecs_.hasComponent<SpriteComponent>(i)) {
         auto &sprite = ecs_.getComponent<SpriteComponent>(i);
-        
+
         bool isAttacking = false;
         if (ecs_.hasComponent<CombatComponent>(i)) {
-            isAttacking = ecs_.getComponent<CombatComponent>(i).isAttacking;
+          isAttacking = ecs_.getComponent<CombatComponent>(i).isAttacking;
         }
 
         if (!isAttacking) {
-            if (i == player_) {
-              if (vel.isGrounded) {
-                sprite.textureName = "hero_root";
-              } else {
-                // 3-Frame Jump Logic based on Velocity
-                if (vel.velocity.y > 5.0f)
-                  sprite.textureName = "hero_jump_1";
-                else if (vel.velocity.y < -5.0f)
-                  sprite.textureName = "hero_jump_3";
-                else
-                  sprite.textureName = "hero_jump_2";
-              }
-            } else if (i == enemy_) {
-              if (vel.isGrounded) {
-                sprite.textureName = "enemy_root";
-              } else {
-                if (vel.velocity.y > 5.0f)
-                  sprite.textureName = "enemy_jump_1";
-                else if (vel.velocity.y < -5.0f)
-                  sprite.textureName = "enemy_jump_3";
-                else
-                  sprite.textureName = "enemy_jump_2";
-              }
+          if (i == player_) {
+            if (vel.isGrounded) {
+              sprite.textureName = "hero_root";
+            } else {
+              // 3-Frame Jump Logic based on Velocity
+              if (vel.velocity.y > 5.0f)
+                sprite.textureName = "hero_jump_1";
+              else if (vel.velocity.y < -5.0f)
+                sprite.textureName = "hero_jump_3";
+              else
+                sprite.textureName = "hero_jump_2";
             }
+          } else if (i == enemy_) {
+            if (vel.isGrounded) {
+              sprite.textureName = "enemy_root";
+            } else {
+              if (vel.velocity.y > 5.0f)
+                sprite.textureName = "enemy_jump_1";
+              else if (vel.velocity.y < -5.0f)
+                sprite.textureName = "enemy_jump_3";
+              else
+                sprite.textureName = "enemy_jump_2";
+            }
+          }
         }
       }
     }
@@ -257,9 +263,9 @@ void Game::renderWorld() {
       float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
       GLuint tex =
           ResourceManager::getInstance().getTexture(sprite.textureName);
-      spriteRenderer_.draw(tex, trans.position,
-                           math::Vec2(trans.scale.x, trans.scale.y),
-                           trans.rotation.z, color, sprite.uvRect, sprite.flipX);
+      spriteRenderer_.draw(
+          tex, trans.position, math::Vec2(trans.scale.x, trans.scale.y),
+          trans.rotation.z, color, sprite.uvRect, sprite.flipX);
     }
   }
 
@@ -280,13 +286,15 @@ void Game::handleInput(int key, int action) {
     if (key == 'a' || key == 'A') {
       trans.position.x -= speed;
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Left;
+        ecs_.getComponent<DirectionComponent>(player_).direction =
+            Direction::Left;
       }
     }
     if (key == 'd' || key == 'D') {
       trans.position.x += speed;
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Right;
+        ecs_.getComponent<DirectionComponent>(player_).direction =
+            Direction::Right;
       }
     }
 
@@ -294,7 +302,8 @@ void Game::handleInput(int key, int action) {
     if (key == 'f' || key == 'F') {
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
         auto &dir = ecs_.getComponent<DirectionComponent>(player_);
-        dir.direction = (dir.direction == Direction::Left) ? Direction::Right : Direction::Left;
+        dir.direction = (dir.direction == Direction::Left) ? Direction::Right
+                                                           : Direction::Left;
       }
     }
 
@@ -321,13 +330,15 @@ void Game::handleSpecialInput(int key, int action) {
     if (key == GLUT_KEY_LEFT) {
       trans.position.x -= speed;
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Left;
+        ecs_.getComponent<DirectionComponent>(player_).direction =
+            Direction::Left;
       }
     }
     if (key == GLUT_KEY_RIGHT) {
       trans.position.x += speed;
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction = Direction::Right;
+        ecs_.getComponent<DirectionComponent>(player_).direction =
+            Direction::Right;
       }
     }
   }
