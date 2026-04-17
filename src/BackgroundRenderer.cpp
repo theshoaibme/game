@@ -38,8 +38,10 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         return;
     }
 
+    // Save current ViewProjection matrix to restore later
+    math::Mat4 originalVP = batcher.getViewProjection();
+    
     // Temporarily use Identity matrix to draw full-screen backgrounds in NDC
-    math::Mat4 originalVP = math::Mat4::identity(); // We don't need to save it as Game.cpp sets it per frame
     batcher.setViewProjection(math::Mat4::identity());
     batcher.setMode(0);
 
@@ -49,7 +51,7 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
     for (size_t i = 0; i < bgTextures_.size(); ++i) {
         // Parallax effect: Shift UVs based on camera position
         // Furthest layer (i=0) moves slowest
-        float parallaxFactor = 0.002f * (float)(i + 1); 
+        float parallaxFactor = 0.001f * std::pow(4.0f, (float)i); 
         float offsetX = cameraPos.x * parallaxFactor;
         
         // Flip Y and apply UV offset for scrolling
@@ -60,6 +62,9 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         batcher.draw(bgTextures_[i], math::Vec3(0.0f, 0.0f, -0.1f * (float)i), 
                     math::Vec2(2.0f, 2.0f), 0.0f, bgColor, uvRect);
     }
+
+    // Restore original ViewProjection matrix for subsequent rendering
+    batcher.setViewProjection(originalVP);
 }
 
 void BackgroundRenderer::setParallaxScale(float scale) {

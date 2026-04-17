@@ -43,10 +43,10 @@ bool Game::init() {
 
     
     
-    // Background Initialization (2 Layers for Depth)
+    // Background Initialization (3 Layers for Depth)
     std::vector<const char*> bgLayers = {
         "assets/textures/background/background_1.png",                     // Far
-        "assets/textures/background/background_2.png"                      // Mid
+        "assets/textures/background/background_2.png",                     // Mid
     };
     backgroundRenderer_.init(bgLayers);
     backgroundRenderer_.setParallaxScale(0.15f); // Adjusted for 3 layers

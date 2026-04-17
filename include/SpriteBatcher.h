@@ -33,6 +33,7 @@ public:
     void setTime(float t) { uTime_ = t; }
 
     void setViewProjection(const math::Mat4& vp) { viewProjMatrix_ = vp; }
+    math::Mat4 getViewProjection() const { return viewProjMatrix_; }
 
 private:
     math::Mat4 viewProjMatrix_;
