@@ -21,6 +21,9 @@
 #include "ParallaxSystem.h"
 #include "StageRenderer.h"
 #include "BackgroundRenderer.h"
+#include "HUD.h"
+
+#include <unordered_map>
 
 class Game {
 public:
@@ -57,6 +60,10 @@ private:
     Entity player_;
     Entity enemy_;
     std::vector<Entity> entities_;
+    HUD hud_;
+    std::unordered_map<int, bool> keyStates_;
     
     float gameTime_ = 0.0f;
 };
+
+

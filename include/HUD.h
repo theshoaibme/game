@@ -34,13 +34,13 @@ class HUD {
 public:
     void init(GLuint uiAtlas);
     void draw(SpriteBatcher& batcher, int health, int coins, float gameTime);
+    void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
 
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);
     void drawHearts(SpriteBatcher& batcher, int health, float time);
     void drawCoins(SpriteBatcher& batcher, int coins, float time);
     void drawArmor(SpriteBatcher& batcher);
-    void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
 
     GLuint atlas_ = 0;
     

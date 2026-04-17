@@ -38,8 +38,8 @@ void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& 
                     // Auto-Jump Logic: jump if player is above or just randomly to close distance
                     if (ecs.hasComponent<VelocityComponent>(entity)) {
                         auto& vel = ecs.getComponent<VelocityComponent>(entity);
-                        if (vel.isGrounded && (rand() % 100 < 5)) { // 5% chance per frame to jump
-                            vel.velocity.y = 14.0f;
+                        if (vel.isGrounded && (rand() % 100 < 1)) { // 1% chance per frame to jump
+                            vel.velocity.y = 10.0f;
                             vel.isGrounded = false;
                         }
                     }
@@ -52,6 +52,16 @@ void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& 
                     if (!combat.isAttacking) {
                         combat.isAttacking = true;
                         combat.attackTimer = combat.attackDuration;
+
+                        // Deal damage to Hero
+                        if (distance <= ai.attackRange + 1.0f && ecs.hasComponent<HealthComponent>(targetEntity)) {
+                            auto& health = ecs.getComponent<HealthComponent>(targetEntity);
+                            health.currentHealth -= 10.0f;
+                            if (health.currentHealth <= 0) {
+                                health.currentHealth = 0;
+                                health.isAlive = false;
+                            }
+                        }
                     }
                 }
                 ai.stateTimer -= dt;

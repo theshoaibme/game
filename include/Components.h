@@ -63,3 +63,10 @@ struct AIComponent {
     float attackRange = 2.0f;
     float detectionRange = 15.0f;
 };
+
+struct HealthComponent {
+    float maxHealth = 100.0f;
+    float currentHealth = 100.0f;
+    bool isAlive = true;
+};
+

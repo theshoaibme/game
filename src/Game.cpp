@@ -78,6 +78,9 @@ bool Game::init() {
   VelocityComponent playerVel;
   ecs_.addComponent(player_, playerVel);
 
+  HealthComponent playerHealth;
+  ecs_.addComponent(player_, playerHealth);
+
   enemy_ = ecs_.createEntity();
   TransformComponent enemyTrans;
   enemyTrans.position = {-11.0f, -8.5f, 0.0f}; // Further Left
@@ -99,7 +102,8 @@ bool Game::init() {
 
   AIComponent enemyAI;
   enemyAI.state = AIState::Chase;
-  enemyAI.attackRange = 1.8f;
+  enemyAI.attackRange = 4.5f;   // Matches scale.x
+  enemyAI.detectionRange = 30.0f;
   ecs_.addComponent(enemy_, enemyAI);
 
   CombatComponent enemyCombat;
@@ -107,6 +111,9 @@ bool Game::init() {
 
   VelocityComponent enemyVel;
   ecs_.addComponent(enemy_, enemyVel);
+
+  HealthComponent enemyHealth;
+  ecs_.addComponent(enemy_, enemyHealth);
 
   // Load Jump Textures (3 Frames each)
   ResourceManager::getInstance().loadTexture(
@@ -164,8 +171,23 @@ void Game::update(float dt) {
         vel.velocity.y -= gravity * dt;
       }
 
+      // Death Check
+      if (ecs_.hasComponent<HealthComponent>(i)) {
+          if (!ecs_.getComponent<HealthComponent>(i).isAlive) {
+              vel.velocity.x = 0;
+              vel.velocity.y = 0;
+              // Change to a darker color if dead
+              if (ecs_.hasComponent<SpriteComponent>(i)) {
+                  auto& s = ecs_.getComponent<SpriteComponent>(i);
+                  s.color[0] = 0.5f; s.color[1] = 0.5f; s.color[2] = 0.5f;
+              }
+              continue; 
+          }
+      }
+
       // Update Position
       trans.position.y += vel.velocity.y * dt;
+
 
       // Ground Check
       float feetY = trans.position.y - (trans.scale.y * 0.5f);
@@ -219,6 +241,66 @@ void Game::update(float dt) {
   animSystem_.update(dt, ecs_, entities_);
   orientSystem_.update(ecs_, entities_);
   aiSystem_.update(dt, ecs_, entities_, player_);
+
+  // --- REAL-LIFE PLAYER CONTROLS ---
+  if (ecs_.hasComponent<HealthComponent>(player_) && 
+      ecs_.getComponent<HealthComponent>(player_).isAlive) {
+    auto &pTrans = ecs_.getComponent<TransformComponent>(player_);
+    auto &pVel = ecs_.getComponent<VelocityComponent>(player_);
+    auto &pCombat = ecs_.getComponent<CombatComponent>(player_);
+
+    // 1. Movement
+    float moveX = 0.0f;
+    if (keyStates_['a'] || keyStates_['A'] || keyStates_[GLUT_KEY_LEFT + 1000]) moveX -= 1.0f;
+    if (keyStates_['d'] || keyStates_['D'] || keyStates_[GLUT_KEY_RIGHT + 1000]) moveX += 1.0f;
+
+    float speed = 8.0f;
+    if (keyStates_[1001]) speed = 15.0f; // Run speed
+
+    if (moveX != 0.0f) {
+      pTrans.position.x += moveX * speed * dt;
+      // Boundary check
+      if (pTrans.position.x > 38.0f) pTrans.position.x = 38.0f;
+      if (pTrans.position.x < -38.0f) pTrans.position.x = -38.0f;
+
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        ecs_.getComponent<DirectionComponent>(player_).direction =
+            (moveX > 0) ? Direction::Right : Direction::Left;
+      }
+    }
+
+    // 2. Jump
+    if (keyStates_['w'] || keyStates_['W'] || keyStates_[GLUT_KEY_UP + 1000] || keyStates_[' ']) {
+      if (pVel.isGrounded) {
+        pVel.velocity.y = 15.0f;
+        pVel.isGrounded = false;
+      }
+    }
+
+    // 3. Unified Attack (F or J)
+    if (keyStates_['f'] || keyStates_['F'] || keyStates_['j'] || keyStates_['J']) {
+      if (!pCombat.isAttacking) {
+        pCombat.isAttacking = true;
+        pCombat.attackTimer = 0.0f;
+
+        // Damage calculation (One button for all attacks)
+        if (ecs_.hasComponent<TransformComponent>(enemy_) && 
+            ecs_.hasComponent<HealthComponent>(enemy_)) {
+          auto &eTrans = ecs_.getComponent<TransformComponent>(enemy_);
+          auto &eHealth = ecs_.getComponent<HealthComponent>(enemy_);
+          
+          float dist = std::abs(pTrans.position.x - eTrans.position.x);
+          if (dist < 4.5f && eHealth.isAlive) {
+            eHealth.currentHealth -= 15.0f;
+            if (eHealth.currentHealth <= 0) {
+              eHealth.currentHealth = 0;
+              eHealth.isAlive = false;
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 void Game::render() {
@@ -260,7 +342,7 @@ void Game::renderWorld() {
       auto &trans = ecs_.getComponent<TransformComponent>(i);
       auto &sprite = ecs_.getComponent<SpriteComponent>(i);
 
-      float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+      float* color = sprite.color;
       GLuint tex =
           ResourceManager::getInstance().getTexture(sprite.textureName);
       spriteRenderer_.draw(
@@ -269,79 +351,102 @@ void Game::renderWorld() {
     }
   }
 
+  // 2. Health Bars
+  spriteRenderer_.setMode(1); // Flat color mode
+  for (Entity i = 0; i < MAX_ENTITIES; ++i) {
+    if (ecs_.hasComponent<TransformComponent>(i) &&
+        ecs_.hasComponent<HealthComponent>(i)) {
+      auto &trans = ecs_.getComponent<TransformComponent>(i);
+      auto &health = ecs_.getComponent<HealthComponent>(i);
+
+      if (!health.isAlive) continue;
+
+      float healthPercent = health.currentHealth / health.maxHealth;
+      float barWidth = 2.5f; // Reduced width
+
+      // Bar position: above head
+      math::Vec3 barPos = trans.position;
+      barPos.y += trans.scale.y * 0.55f;
+      barPos.z += 0.1f; // Slightly in front
+
+      // Background (Dark)
+      float dark[4] = {0.1f, 0.1f, 0.1f, 0.8f};
+      float fullUV[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth, 0.3f), 0.0f, dark,
+                           fullUV, false);
+
+      // Foreground (Green to Red Gradient)
+      float redVal = 1.0f - healthPercent;
+      float greenVal = healthPercent;
+      float fgColor[4] = {redVal, greenVal, 0.0f, 1.0f};
+      
+      math::Vec3 fgPos = barPos;
+      fgPos.x -= (1.0f - healthPercent) * (barWidth * 0.5f); // Shift to keep left-aligned
+      spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, 0.3f),
+                           0.0f, fgColor, fullUV, false);
+    }
+  }
+  spriteRenderer_.setMode(0); // Back to texture mode
+
+
   glEnable(GL_DEPTH_TEST);
 }
 
 void Game::renderHUD() {
-  // HUD Rendering Removed
+  bool playerAlive = true;
+  bool enemyAlive = true;
+
+  if (ecs_.hasComponent<HealthComponent>(player_)) {
+    playerAlive = ecs_.getComponent<HealthComponent>(player_).isAlive;
+  }
+  if (ecs_.hasComponent<HealthComponent>(enemy_)) {
+    enemyAlive = ecs_.getComponent<HealthComponent>(enemy_).isAlive;
+  }
+
+  if (!enemyAlive || !playerAlive) {
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, 1280, 0, 720, -1, 1);
+    
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
+    // Center roughly
+    std::string msg = !enemyAlive ? "YOU WIN" : "GAME OVER";
+    glRasterPos2i(640 - (msg.length() * 5), 360);
+    for (char c : msg) {
+      glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+    }
+    
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    
+    glEnable(GL_TEXTURE_2D);
+  }
 }
 
 void Game::handleInput(int key, int action) {
-  if (!ecs_.hasComponent<TransformComponent>(player_))
-    return;
-  auto &trans = ecs_.getComponent<TransformComponent>(player_);
-
-  float speed = 0.5f;
-  if (action == 1) { // Pressed
-    if (key == 'a' || key == 'A') {
-      trans.position.x -= speed;
-      if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction =
-            Direction::Left;
-      }
-    }
-    if (key == 'd' || key == 'D') {
-      trans.position.x += speed;
-      if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction =
-            Direction::Right;
-      }
-    }
-
-    // Toggle Flip
-    if (key == 'f' || key == 'F') {
-      if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        auto &dir = ecs_.getComponent<DirectionComponent>(player_);
-        dir.direction = (dir.direction == Direction::Left) ? Direction::Right
-                                                           : Direction::Left;
-      }
-    }
-
-    // Jump
-    if (key == 32) { // Space
-      if (ecs_.hasComponent<VelocityComponent>(player_)) {
-        auto &vel = ecs_.getComponent<VelocityComponent>(player_);
-        if (vel.isGrounded) {
-          vel.velocity.y = 12.0f;
-          vel.isGrounded = false;
-        }
-      }
-    }
-  }
+  keyStates_[key] = (action == 1);
+  
+  // Track Shift modifier
+  int mods = glutGetModifiers();
+  keyStates_[1001] = (mods & GLUT_ACTIVE_SHIFT);
 }
 
 void Game::handleSpecialInput(int key, int action) {
-  if (!ecs_.hasComponent<TransformComponent>(player_))
-    return;
-  auto &trans = ecs_.getComponent<TransformComponent>(player_);
-  float speed = 0.5f;
-
-  if (action == 1) { // Pressed
-    if (key == GLUT_KEY_LEFT) {
-      trans.position.x -= speed;
-      if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction =
-            Direction::Left;
-      }
-    }
-    if (key == GLUT_KEY_RIGHT) {
-      trans.position.x += speed;
-      if (ecs_.hasComponent<DirectionComponent>(player_)) {
-        ecs_.getComponent<DirectionComponent>(player_).direction =
-            Direction::Right;
-      }
-    }
-  }
+  keyStates_[key + 1000] = (action == 1);
+  
+  // Track Shift modifier here too
+  int mods = glutGetModifiers();
+  keyStates_[1001] = (mods & GLUT_ACTIVE_SHIFT);
 }
 
 void Game::shutdown() { ResourceManager::getInstance().clear(); }
