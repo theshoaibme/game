@@ -9,10 +9,3 @@ battle_arena
 *.swp
 *.swo
 
-# Temporary Files and Image Copies
-*.png
-!assets/textures/*.png
-!backgroug_building.png
-# (Keeping backgroug_building.png if it's actually part of the game, but ignoring the copies)
-image*.png
-image copy*.png
