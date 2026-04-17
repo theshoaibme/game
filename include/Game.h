@@ -36,6 +36,7 @@ public:
     
     void handleInput(int key, int action);
     void handleSpecialInput(int key, int action);
+    void handleMouse(int button, int state, int x, int y);
     void shutdown();
 
 private:

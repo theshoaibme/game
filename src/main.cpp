@@ -74,6 +74,10 @@ void specialUp(int key, int /*x*/, int /*y*/) {
     gGame.handleSpecialInput(key, 0);
 }
 
+void mouse(int button, int state, int x, int y) {
+    gGame.handleMouse(button, state, x, y);
+}
+
 int main(int argc, char** argv) {
     // 1. Initialize GLUT
     glutInit(&argc, argv);
@@ -95,6 +99,7 @@ int main(int argc, char** argv) {
     glutKeyboardUpFunc(keyboardUp);
     glutSpecialFunc(special);
     glutSpecialUpFunc(specialUp);
+    glutMouseFunc(mouse);
 
     // 4. OpenGL Defaults for Fixed Function
     glEnable(GL_DEPTH_TEST);

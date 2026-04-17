@@ -331,7 +331,6 @@ void Game::render() {
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   renderWorld();
-  renderHUD();
 }
 
 void Game::renderWorld() {
@@ -405,12 +404,19 @@ void Game::renderWorld() {
     }
   }
   spriteRenderer_.setMode(0); // Back to texture mode
-
+  spriteRenderer_.end();
 
   glEnable(GL_DEPTH_TEST);
+  
+  // Render HUD last
+  renderHUD();
 }
 
 void Game::renderHUD() {
+  glUseProgram(0);
+  glDisable(GL_DEPTH_TEST);
+  glDisable(GL_LIGHTING);
+
   bool playerAlive = true;
   bool enemyAlive = true;
 
@@ -450,7 +456,7 @@ void Game::renderHUD() {
     glEnable(GL_TEXTURE_2D);
   }
 
-  // --- ATTACK MENU ---
+  // --- ATTACK BUTTONS (RIGHT SIDE) ---
   if (playerAlive) {
     glDisable(GL_TEXTURE_2D);
     glMatrixMode(GL_PROJECTION);
@@ -461,16 +467,43 @@ void Game::renderHUD() {
     glPushMatrix();
     glLoadIdentity();
 
-    std::string attacks[] = {"1. KICK", "2. PUNCH", "3. KNIFE", "4. GUN"};
+    std::string attacks[] = {"KICK", "PUNCH", "KNIFE", "GUN"};
+    float iconColors[][3] = {
+        {0.6f, 0.3f, 0.1f}, // Boot (Brown)
+        {0.9f, 0.7f, 0.5f}, // Fist (Flesh)
+        {0.7f, 0.8f, 0.9f}, // Knife (Steel)
+        {0.3f, 0.3f, 0.3f}  // Gun (Gray)
+    };
     int activeIdx = (int)ecs_.getComponent<CombatComponent>(player_).activeAttack;
 
     for (int j = 0; j < 4; ++j) {
-      if (j == activeIdx) glColor3f(1.0f, 1.0f, 0.0f); // Yellow for active
-      else glColor3f(0.7f, 0.7f, 0.7f); // Gray for inactive
+      int bx = 1150;
+      int by = 620 - (j * 60);
+
+      // Button Border/BG
+      if (activeIdx == j) glColor3f(1.0f, 1.0f, 0.0f); // Yellow highlight
+      else glColor3f(0.15f, 0.15f, 0.15f); // Dark background
       
-      glRasterPos2i(50, 650 - (j * 40));
-      std::string line = (activeIdx == j) ? "> " + attacks[j] : "  " + attacks[j];
-      for (char c : line) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+      glBegin(GL_QUADS);
+      glVertex2i(bx, by);
+      glVertex2i(bx + 100, by);
+      glVertex2i(bx + 100, by + 50);
+      glVertex2i(bx, by + 50);
+      glEnd();
+
+      // Icon placeholder
+      glColor3fv(iconColors[j]);
+      glBegin(GL_QUADS);
+      glVertex2i(bx + 5, by + 5);
+      glVertex2i(bx + 45, by + 5);
+      glVertex2i(bx + 45, by + 45);
+      glVertex2i(bx + 5, by + 45);
+      glEnd();
+
+      // Label
+      glColor3f(1.0f, 1.0f, 1.0f);
+      glRasterPos2i(bx + 50, by + 20);
+      for (char c : attacks[j]) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
     }
 
     glPopMatrix();
@@ -479,6 +512,33 @@ void Game::renderHUD() {
     glMatrixMode(GL_MODELVIEW);
     glEnable(GL_TEXTURE_2D);
   }
+
+  // --- BOTTOM INSTRUCTIONS ---
+
+  // --- BOTTOM INSTRUCTIONS ---
+  if (playerAlive) {
+    glDisable(GL_TEXTURE_2D);
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, 1280, 0, 720, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    glColor3f(0.8f, 0.8f, 0.8f); // Light gray
+    std::string inst = "WASD: MOVE | SHIFT: RUN | F/J: ATTACK | 1-4: SELECT ATTACK";
+    // Centering: roughly (1280 - (length * 7)) / 2
+    glRasterPos2i(420, 25); 
+    for (char c : inst) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glEnable(GL_TEXTURE_2D);
+  }
+  glEnable(GL_DEPTH_TEST);
 }
 
 void Game::handleInput(int key, int action) {
@@ -495,6 +555,18 @@ void Game::handleSpecialInput(int key, int action) {
   // Track Shift modifier here too
   int mods = glutGetModifiers();
   keyStates_[1001] = (mods & GLUT_ACTIVE_SHIFT);
+}
+
+void Game::handleMouse(int button, int state, int x, int y) {
+  if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+    int hudY = 720 - y;
+    if (x >= 1150 && x <= 1250) {
+      if (hudY >= 620 && hudY <= 670) ecs_.getComponent<CombatComponent>(player_).activeAttack = AttackType::Kick;
+      else if (hudY >= 560 && hudY <= 610) ecs_.getComponent<CombatComponent>(player_).activeAttack = AttackType::Punch;
+      else if (hudY >= 500 && hudY <= 550) ecs_.getComponent<CombatComponent>(player_).activeAttack = AttackType::Knife;
+      else if (hudY >= 440 && hudY <= 490) ecs_.getComponent<CombatComponent>(player_).activeAttack = AttackType::Gun;
+    }
+  }
 }
 
 void Game::shutdown() { ResourceManager::getInstance().clear(); }
