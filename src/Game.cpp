@@ -208,7 +208,19 @@ void Game::update(float dt) {
           isAttacking = ecs_.getComponent<CombatComponent>(i).isAttacking;
         }
 
-        if (!isAttacking) {
+        if (isAttacking) {
+          auto &combat = ecs_.getComponent<CombatComponent>(i);
+          float progress = 1.0f - (combat.attackTimer / combat.attackDuration);
+          int frame = (int)(progress * 5.0f);
+          if (frame > 4) frame = 4;
+          if (frame < 1) frame = 0;
+
+          if (i == player_) {
+            sprite.textureName = "hero_kick_" + std::to_string(frame + 1);
+          } else if (i == enemy_) {
+            sprite.textureName = "enemy_kick_" + std::to_string(frame + 1);
+          }
+        } else {
           if (i == player_) {
             if (vel.isGrounded) {
               sprite.textureName = "hero_root";
@@ -281,7 +293,7 @@ void Game::update(float dt) {
     if (keyStates_['f'] || keyStates_['F'] || keyStates_['j'] || keyStates_['J']) {
       if (!pCombat.isAttacking) {
         pCombat.isAttacking = true;
-        pCombat.attackTimer = 0.0f;
+        pCombat.attackTimer = pCombat.attackDuration; // Set to duration for countdown
 
         // Damage calculation (One button for all attacks)
         if (ecs_.hasComponent<TransformComponent>(enemy_) && 
@@ -300,6 +312,12 @@ void Game::update(float dt) {
         }
       }
     }
+
+    // 4. Attack Selection (1-4)
+    if (keyStates_['1']) pCombat.activeAttack = AttackType::Kick;
+    if (keyStates_['2']) pCombat.activeAttack = AttackType::Punch;
+    if (keyStates_['3']) pCombat.activeAttack = AttackType::Knife;
+    if (keyStates_['4']) pCombat.activeAttack = AttackType::Gun;
   }
 }
 
@@ -429,6 +447,36 @@ void Game::renderHUD() {
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
     
+    glEnable(GL_TEXTURE_2D);
+  }
+
+  // --- ATTACK MENU ---
+  if (playerAlive) {
+    glDisable(GL_TEXTURE_2D);
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, 1280, 0, 720, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    std::string attacks[] = {"1. KICK", "2. PUNCH", "3. KNIFE", "4. GUN"};
+    int activeIdx = (int)ecs_.getComponent<CombatComponent>(player_).activeAttack;
+
+    for (int j = 0; j < 4; ++j) {
+      if (j == activeIdx) glColor3f(1.0f, 1.0f, 0.0f); // Yellow for active
+      else glColor3f(0.7f, 0.7f, 0.7f); // Gray for inactive
+      
+      glRasterPos2i(50, 650 - (j * 40));
+      std::string line = (activeIdx == j) ? "> " + attacks[j] : "  " + attacks[j];
+      for (char c : line) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+    }
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
     glEnable(GL_TEXTURE_2D);
   }
 }

@@ -18,6 +18,10 @@ Welcome to the ShadowStrike Battle Arena. Below are the "real-life game" control
 | Action | Primary Key | Secondary Key |
 | :--- | :--- | :--- |
 | **Attack (Unified)** | `F` | `J` |
+| **Select Kick** | `1` | - |
+| **Select Punch** | `2` | - |
+| **Select Knife** | `3` | - |
+| **Select Gun** | `4` | - |
 
 > [!TIP]
 > **Pro Tip**: Use the **Shift** key while moving to close the distance to the enemy quickly or escape their proximity attacks!

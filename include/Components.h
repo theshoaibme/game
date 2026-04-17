@@ -22,10 +22,14 @@ struct VelocityComponent {
     bool isGrounded = false;
 };
 
+enum class AttackType { Kick, Punch, Knife, Gun };
+
 struct CombatComponent {
-    bool isAttacking = false;
-    float attackTimer = 0.0f;
-    float attackDuration = 0.4f;
+  bool isAttacking = false;
+  float attackTimer = 0.0f;
+  float attackDuration = 0.5f;
+  float damage = 15.0f;
+  AttackType activeAttack = AttackType::Kick;
 };
 
 struct SkeletonComponent {
