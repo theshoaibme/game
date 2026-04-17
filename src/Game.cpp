@@ -14,6 +14,7 @@
 #endif
 #include "Localization.h"
 #include "HUD.h"
+#include "Types.h"
 
 namespace {
     HUD gHud;
@@ -26,16 +27,12 @@ bool Game::init() {
     std::cout << "[GAME] Initializing High-Fidelity Engine..." << std::endl;
 
     LocalizationManager::getInstance().init();
-    LocalizationManager::getInstance().setLanguage(LocalizationManager::Language::Bengali);
+    LocalizationManager::getInstance().setLanguage(LocalizationManager::Language::English);
     if (!spriteRenderer_.init()) return false;
     
     ResourceManager& rm = ResourceManager::getInstance();
     rm.loadTexture("assets/textures/background/background_1.png", "background_1");
     rm.loadTexture("assets/textures/background/background_2.png", "background_2");
-    rm.loadTexture("assets/textures/mountain_elements.png", "mountain_elements");
-    rm.loadTexture("assets/textures/citadel_tiles.png", "citadel_tiles");
-    rm.loadTexture("assets/textures/shadowstrike_pixel_peak_ui_atlas_1776348544500.png", "ui_atlas");
-    rm.loadTexture("assets/textures/hero.png", "hero");
     
     // Shader Initialization
     mainShader_ = std::make_unique<ShaderProgram>();
@@ -44,84 +41,31 @@ bool Game::init() {
         return false;
     }
 
-    gHud.init(rm.getTexture("ui_atlas"));
     
-    // Background Initialization (Layers)
+    
+    // Background Initialization (2 Layers for Depth)
     std::vector<const char*> bgLayers = {
-        "assets/textures/background/background_1.png",
-        "assets/textures/background/background_2.png"
+        "assets/textures/background/background_1.png",                     // Far
+        "assets/textures/background/background_2.png"                      // Mid
     };
     backgroundRenderer_.init(bgLayers);
-    backgroundRenderer_.setParallaxScale(0.1f);  // Slow parallax for deep background
+    backgroundRenderer_.setParallaxScale(0.15f); // Adjusted for 3 layers
     
-    // Parallax: Layer 1 = full background image, Layer 2 = animated cloud sprites
-    parallaxSystem_.init(rm.getTexture("mountain_elements"), 0);
-    // Disabling parallaxSystem background to use multi-layered BackgroundRenderer instead
-    parallaxSystem_.initBackground(0);
-    stageRenderer_.init(rm.getTexture("citadel_tiles"));
+    // Background Initialization (3 Layers for Depth)
     
-    // 4. Setup Entities (100% Layout Match)
-    
-    // RED NINJA (Left)
-    Entity playerRed = ecs_.createEntity();
-    TransformComponent transRed;
-    transRed.position = {-3.5f, -1.0f, 0.0f};
-    ecs_.addComponent(playerRed, transRed);
-    SkeletonComponent skelRed;
-    SkeletonSystem::setupHumanoid(skelRed);
-    ecs_.addComponent(playerRed, skelRed);
-    SpriteComponent spriteRed;
-    spriteRed.textureName = "hero";
-    spriteRed.color[0] = 1.0f; spriteRed.color[1] = 0.4f; spriteRed.color[2] = 0.4f;
-    ecs_.addComponent(playerRed, spriteRed);
-    CombatComponent combatRed;
-    ecs_.addComponent(playerRed, combatRed);
-    entities_.push_back(playerRed);
-    player_ = playerRed;
-
-    // BLUE NINJA (Right)
-    Entity playerBlue = ecs_.createEntity();
-    TransformComponent transBlue;
-    transBlue.position = {3.5f, -1.0f, 0.0f};
-    ecs_.addComponent(playerBlue, transBlue);
-    SkeletonComponent skelBlue;
-    SkeletonSystem::setupHumanoid(skelBlue);
-    ecs_.addComponent(playerBlue, skelBlue);
-    SpriteComponent spriteBlue;
-    spriteBlue.textureName = "hero";
-    spriteBlue.color[0] = 0.4f; spriteBlue.color[1] = 0.6f; spriteBlue.color[2] = 1.0f;
-    ecs_.addComponent(playerBlue, spriteBlue);
-    CombatComponent combatBlue;
-    ecs_.addComponent(playerBlue, combatBlue);
-    entities_.push_back(playerBlue);
-
-    // SMAL ROBOTS / ENEMIES (Bottom Row)
-    for (int i = 0; i < 4; ++i) {
-        Entity enemy = ecs_.createEntity();
-        TransformComponent trans;
-        trans.position = {-6.0f + (i * 4.0f), -1.5f, 0.0f};
-        ecs_.addComponent(enemy, trans);
-        
-        SkeletonComponent skel;
-        SkeletonSystem::setupHumanoid(skel); // Using humanoid skeleton as placeholder
-        ecs_.addComponent(enemy, skel);
-        
-        SpriteComponent sprite;
-        sprite.textureName = "hero"; // Using hero as placeholder
-        sprite.color[0] = 0.5f; sprite.color[1] = 0.5f; sprite.color[2] = 0.5f;
-        ecs_.addComponent(enemy, sprite);
-        entities_.push_back(enemy);
-    }
-    
-    std::cout << "[GAME] Scene Layout: 100% Accuracy Mode." << std::endl;
+    // 4. Setup Entities (Removed)
+    std::cout << "[GAME] Scene Layout: Entities Removed." << std::endl;
     return true;
 }
 
 void Game::update(float dt) {
     gameTime_ += dt;
     
+    // Safety check for player entity
+    if (entities_.empty()) return;
+
     auto& trans = ecs_.getComponent<TransformComponent>(player_);
-    math::Vec3 targetCamPos = {trans.position.x, 0.5f, 5.0f};
+    math::Vec3 targetCamPos = {trans.position.x, 0.5f, 34.0f}; // Camera distance 34.0f as per BackgroundRenderer
     camera_.setPosition({
         camera_.getPosition().x + (targetCamPos.x - camera_.getPosition().x) * 5.0f * dt,
         camera_.getPosition().y,
@@ -133,6 +77,10 @@ void Game::update(float dt) {
 }
 
 void Game::render() {
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // Clear depth buffer for Z-index
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     
@@ -143,47 +91,22 @@ void Game::render() {
 void Game::renderWorld() {
     mainShader_->use();
     
-    math::Mat4 projection = math::Mat4::perspective(130.0f, 16.0f/9.0f, 0.1f, 100.0f);
+    math::Mat4 projection = math::Mat4::perspective(45.0f, 16.0f/9.0f, 0.1f, 1000.0f);
     math::Vec3 camPos = camera_.getPosition();
     math::Mat4 view = math::Mat4::lookAt(camPos, math::Vec3(camPos.x, camPos.y, 0.0f), math::Vec3(0, 1, 0));
     
     spriteRenderer_.begin(projection * view);
     spriteRenderer_.setTime(gameTime_);
     
-    // 0. Background Layer (Drawn First - Furthest Back)
+    // 0. Background Layer (Drawn First - Furthest Back: -30, -20, -10)
     backgroundRenderer_.draw(spriteRenderer_, math::Vec2(camPos.x, camPos.y));
     
-    // 1. Parallax Layers (Procedural Sky + Assets)
-    parallaxSystem_.draw(spriteRenderer_, camPos);
-
-    // 2. Playable Stage (Citadel Platforms and Pillars)
-    // stageRenderer_.draw(spriteRenderer_);
-
-    // 3. Scripted Entities
-    /*
-    for (Entity entity : entities_) {
-        auto& skel = ecs_.getComponent<SkeletonComponent>(entity);
-        auto& sprite = ecs_.getComponent<SpriteComponent>(entity);
-        GLuint texID = ResourceManager::getInstance().getTexture(sprite.textureName);
-
-        for (auto& bone : skel.bones) {
-            spriteRenderer_.draw(texID, bone.worldPos, math::Vec2(bone.length, bone.length), 0.0f, sprite.color, sprite.uvRect);
-        }
-    }
-    */
+    // 3. Tools / Foreground Props (Z = 10) (Optional)
+    // parallaxSystem_.draw(spriteRenderer_, camPos);
 }
 
 void Game::renderHUD() {
-    // Commented out to focus on background recreation
-    /*
-    // Calculate Ortho Projection for UI
-    math::Mat4 projection = math::Mat4::ortho(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
-    spriteRenderer_.setViewProjection(projection); // Identity view for HUD
-    
-    mainShader_->use();
-    spriteRenderer_.setMode(0);
-    gHud.draw(spriteRenderer_, 5, 120, gameTime_);
-    */
+    // HUD Rendering Removed
 }
 
 void Game::handleInput(int key, int action) {

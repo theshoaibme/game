@@ -67,3 +67,13 @@ enum class MapTheme {
     Ice,
     Industrial
 };
+
+enum class RenderLayer {
+    BackgroundFar = -30,
+    BackgroundMid = -20,
+    BackgroundNear = -10,
+    Tiles = 0,
+    Character = 5,
+    Tools = 10,
+    UI = 100
+};

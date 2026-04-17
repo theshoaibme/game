@@ -2,7 +2,6 @@
 #ifdef __APPLE__
 #include <GLUT/glut.h>
 #else
-#include <GL/glut.h>
 #endif
 
 Camera::Camera(math::Vec3 position) 
@@ -13,11 +12,14 @@ void Camera::update(float /*dt*/) {
 }
 
 math::Mat4 Camera::getViewMatrix() const {
-    // In legacy GL/GLUT, view is handled by gluLookAt in Game.cpp
-    return math::Mat4::identity();
+    return math::Mat4::lookAt(position_, position_ + math::Vec3(0, 0, -1), up_);
 }
 
-math::Mat4 Camera::getProjectionMatrix(float /*aspectRatio*/) const {
-    // In legacy GL/GLUT, projection is handled by gluPerspective in Game.cpp
-    return math::Mat4::identity();
+math::Mat4 Camera::getProjectionMatrix(float aspectRatio) const {
+    return math::Mat4::perspective(45.0f, aspectRatio, 0.1f, 1000.0f);
+}
+
+math::Mat4 Camera::getViewProjectionMatrix() const {
+    // Standard 16:9 aspect ratio if not specified
+    return getProjectionMatrix(16.0f / 9.0f) * getViewMatrix();
 }

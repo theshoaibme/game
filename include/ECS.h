@@ -56,20 +56,34 @@ public:
     
     template<typename T>
     void addComponent(Entity entity, T component) {
-        (void)entity; (void)component;
-        // Simple mock storage for refactor
+        if (entity >= MAX_ENTITIES) return;
+        getStorage<T>()[entity] = component;
+        getMask<T>()[entity] = true;
     }
     
     template<typename T>
     T& getComponent(Entity entity) {
-        (void)entity;
-        static T dummy;
-        return dummy; 
+        return getStorage<T>()[entity];
     }
     
     template<typename T>
-    bool hasComponent(Entity entity) { (void)entity; return true; }
+    bool hasComponent(Entity entity) {
+        if (entity >= MAX_ENTITIES) return false;
+        return getMask<T>()[entity];
+    }
 
 private:
+    template<typename T>
+    T* getStorage() {
+        static T storage[MAX_ENTITIES];
+        return storage;
+    }
+
+    template<typename T>
+    bool* getMask() {
+        static bool mask[MAX_ENTITIES] = {false};
+        return mask;
+    }
+
     Entity nextEntity_ = 0;
 };

@@ -38,17 +38,17 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         return;
     }
 
-    // Set shader mode to 3 (Background texture without chroma-key)
-    batcher.setMode(3);
+    // Set shader mode to 0 (Enable Chroma-Key discard for magenta backgrounds)
+    batcher.setMode(0);
 
     // Viewport calculations for 16:9 
     const float PI = 3.14159265f;
-    const float FOV = 130.0f * (PI / 180.0f);
-    const float CAMERA_Z = 34.0f;
+    const float FOV = 45.0f * (PI / 180.0f); // Match Game.cpp perspective FOV
+    const float CAMERA_Z = 10.0f;           // Match Game.cpp camera Z
     const float ASPECT_RATIO = 16.0f / 9.0f;
     
     float bgColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    float uvRect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float uvRect[4] = {0.0f, 1.0f, 1.0f, -1.0f}; 
 
     // Draw layers from back to front
     for (size_t i = 0; i < bgTextures_.size(); ++i) {
@@ -56,14 +56,15 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         // Layer 0 is the backmost (more negative Z)
         float zPos = -10.0f * (float)(bgTextures_.size() - i); 
         
-        // Deeper layers (lower i) should have higher layerScale (closer to 1.0)
-        // to move less on screen relative to camera
-        float layerScale = 1.0f - (parallaxScale_ * (float)(bgTextures_.size() - i) / (float)bgTextures_.size());
+        // Layer 0 (furthest) should have layerScale = 1.0 (locked to camera)
+        // Closer layers should have lower layerScale (move more relative to camera)
+        float layerScale = 1.0f - (parallaxScale_ * (float)i / (float)bgTextures_.size());
         float parallaxOffsetX = cameraPos.x * layerScale;
         float parallaxOffsetY = cameraPos.y * layerScale;
         
-        // Adjust view size based on depth to ensure it fills the screen
-        float viewHeightAtDepth = 2.0f * (CAMERA_Z - zPos) * std::tan(FOV / 2.0f);
+        // Adjust view size based on depth to ensure it fills the screen perfectly
+        float distance = CAMERA_Z - zPos;
+        float viewHeightAtDepth = 2.0f * distance * std::tan(FOV / 2.0f);
         float viewWidthAtDepth = viewHeightAtDepth * ASPECT_RATIO;
         
         math::Vec3 bgPos(parallaxOffsetX, parallaxOffsetY, zPos);
