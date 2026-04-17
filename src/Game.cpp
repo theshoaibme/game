@@ -131,23 +131,17 @@ bool Game::init() {
         "enemy_kick_" + std::to_string(i));
   }
 
+  entities_.push_back(player_);
+  entities_.push_back(enemy_);
+
   return true;
 }
 
 void Game::update(float dt) {
   gameTime_ += dt;
 
-  // Camera Midpoint Tracking
-  if (ecs_.hasComponent<TransformComponent>(player_) &&
-      ecs_.hasComponent<TransformComponent>(enemy_)) {
-    auto &pTrans = ecs_.getComponent<TransformComponent>(player_);
-    auto &eTrans = ecs_.getComponent<TransformComponent>(enemy_);
-    float targetX = (pTrans.position.x + eTrans.position.x) * 0.5f;
-
-    camera_.setPosition({camera_.getPosition().x +
-                             (targetX - camera_.getPosition().x) * 2.0f * dt,
-                         camera_.getPosition().y, 10.0f});
-  }
+  // Fixed Camera at Center (Hero starts on Right, Enemy on Left)
+  camera_.setPosition({0.0f, camera_.getPosition().y, 34.0f});
 
   // Physics / Gravity System
   const float gravity = 25.0f;
@@ -296,17 +290,18 @@ void Game::handleInput(int key, int action) {
       }
     }
 
+    // Toggle Flip
+    if (key == 'f' || key == 'F') {
+      if (ecs_.hasComponent<DirectionComponent>(player_)) {
+        auto &dir = ecs_.getComponent<DirectionComponent>(player_);
+        dir.direction = (dir.direction == Direction::Left) ? Direction::Right : Direction::Left;
+      }
+    }
+
     // Jump
     if (key == 32) { // Space
       if (ecs_.hasComponent<VelocityComponent>(player_)) {
         auto &vel = ecs_.getComponent<VelocityComponent>(player_);
-        if (vel.isGrounded) {
-          vel.velocity.y = 12.0f;
-          vel.isGrounded = false;
-        }
-      }
-      if (ecs_.hasComponent<VelocityComponent>(enemy_)) {
-        auto &vel = ecs_.getComponent<VelocityComponent>(enemy_);
         if (vel.isGrounded) {
           vel.velocity.y = 12.0f;
           vel.isGrounded = false;
