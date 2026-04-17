@@ -59,7 +59,8 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         
         // Draw quad that covers the entire NDC screen (-1.0 to 1.0)
         // SpriteBatcher vertices are -0.5 to 0.5, so size 2.0 fills the screen
-        batcher.draw(bgTextures_[i], math::Vec3(0.0f, 0.0f, -0.1f * (float)i), 
+        // Use Z near 0.9 to ensure background is behind perspective objects
+        batcher.draw(bgTextures_[i], math::Vec3(0.0f, 0.0f, 0.9f - (float)i * 0.01f), 
                     math::Vec2(2.0f, 2.0f), 0.0f, bgColor, uvRect);
     }
 

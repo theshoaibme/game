@@ -41,6 +41,9 @@ void main() {
         }
 
         fragOut = texColor * Color;
+    } else if (uMode == 4) {
+        // Mode 4: Solid Color (No texture)
+        fragOut = Color;
     } else {
         // Mode 1: Fallback banded sunset gradient
         vec3 colorTop    = vec3(0.49, 0.11, 0.17); 

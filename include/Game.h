@@ -50,6 +50,7 @@ private:
     
     Camera camera_;
     Entity player_;
+    Entity enemy_;
     std::vector<Entity> entities_;
     
     float gameTime_ = 0.0f;
