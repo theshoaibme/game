@@ -89,18 +89,18 @@ bool Game::init() {
 
   // Load Jump Textures (3 Frames each)
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/hero/root.png", "hero_jump_1");
+      "assets/textures/character/jump/hero/frame_1.png", "hero_jump_1");
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/hero/root.png", "hero_jump_2");
+      "assets/textures/character/jump/hero/frame_2.png", "hero_jump_2");
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/hero/root.png", "hero_jump_3");
+      "assets/textures/character/jump/hero/frame_3.png", "hero_jump_3");
 
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/enemy/root.png", "enemy_jump_1");
+      "assets/textures/character/jump/enemy/frame_1.png", "enemy_jump_1");
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/enemy/root.png", "enemy_jump_2");
+      "assets/textures/character/jump/enemy/frame_2.png", "enemy_jump_2");
   ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/default/enemy/root.png", "enemy_jump_3");
+      "assets/textures/character/jump/enemy/frame_3.png", "enemy_jump_3");
 
   return true;
 }
