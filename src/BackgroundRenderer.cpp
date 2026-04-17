@@ -38,42 +38,28 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
         return;
     }
 
-    // Set shader mode to 0 (Enable Chroma-Key discard for magenta backgrounds)
+    // Temporarily use Identity matrix to draw full-screen backgrounds in NDC
+    math::Mat4 originalVP = math::Mat4::identity(); // We don't need to save it as Game.cpp sets it per frame
+    batcher.setViewProjection(math::Mat4::identity());
     batcher.setMode(0);
 
-    // Viewport calculations for 16:9 
-    const float PI = 3.14159265f;
-    const float FOV = 45.0f * (PI / 180.0f); // Match Game.cpp perspective FOV
-    const float CAMERA_Z = 10.0f;           // Match Game.cpp camera Z
-    const float ASPECT_RATIO = 16.0f / 9.0f;
-    
     float bgColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    float uvRect[4] = {0.0f, 1.0f, 1.0f, -1.0f}; 
 
     // Draw layers from back to front
     for (size_t i = 0; i < bgTextures_.size(); ++i) {
-        // Z-offset to prevent z-fighting and establish depth
-        // Layer 0 is the backmost (more negative Z)
-        float zPos = -10.0f * (float)(bgTextures_.size() - i); 
+        // Parallax effect: Shift UVs based on camera position
+        // Furthest layer (i=0) moves slowest
+        float parallaxFactor = 0.002f * (float)(i + 1); 
+        float offsetX = cameraPos.x * parallaxFactor;
         
-        // Layer 0 (furthest) should have layerScale = 1.0 (locked to camera)
-        // Closer layers should have lower layerScale (move more relative to camera)
-        float layerScale = 1.0f - (parallaxScale_ * (float)i / (float)bgTextures_.size());
-        float parallaxOffsetX = cameraPos.x * layerScale;
-        float parallaxOffsetY = cameraPos.y * layerScale;
+        // Flip Y and apply UV offset for scrolling
+        float uvRect[4] = {offsetX, 1.0f, 1.0f, -1.0f}; 
         
-        // Adjust view size based on depth to ensure it fills the screen perfectly
-        float distance = CAMERA_Z - zPos;
-        float viewHeightAtDepth = 2.0f * distance * std::tan(FOV / 2.0f);
-        float viewWidthAtDepth = viewHeightAtDepth * ASPECT_RATIO;
-        
-        math::Vec3 bgPos(parallaxOffsetX, parallaxOffsetY, zPos);
-        batcher.draw(bgTextures_[i], bgPos, math::Vec2(viewWidthAtDepth, viewHeightAtDepth), 
-                    0.0f, bgColor, uvRect);
+        // Draw quad that covers the entire NDC screen (-1.0 to 1.0)
+        // SpriteBatcher vertices are -0.5 to 0.5, so size 2.0 fills the screen
+        batcher.draw(bgTextures_[i], math::Vec3(0.0f, 0.0f, -0.1f * (float)i), 
+                    math::Vec2(2.0f, 2.0f), 0.0f, bgColor, uvRect);
     }
-    
-    // Restore mode to 0
-    batcher.setMode(0);
 }
 
 void BackgroundRenderer::setParallaxScale(float scale) {
