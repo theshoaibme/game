@@ -191,7 +191,12 @@ void Game::nextRound() {
 
 void Game::startNextRound() {
     currentRound_++;
+    replayRound();
+}
+
+void Game::replayRound() {
     isRoundTransition_ = false;
+    isGameOver_ = false;
     
     auto& pHealth = ecs_.getComponent<HealthComponent>(player_);
     pHealth.maxHealth = 300.0f;
@@ -202,6 +207,13 @@ void Game::startNextRound() {
     eHealth.maxHealth = 300.0f;
     eHealth.currentHealth = 300.0f;
     eHealth.isAlive = true;
+
+    // Reset positions
+    auto& pTrans = ecs_.getComponent<TransformComponent>(player_);
+    pTrans.position = math::Vec3(11.0f, -8.5f, 0.0f);
+    
+    auto& eTrans = ecs_.getComponent<TransformComponent>(enemy_);
+    eTrans.position = math::Vec3(-11.0f, -8.5f, 0.0f);
 
     updateRoundSelection();
 }
@@ -521,6 +533,8 @@ void Game::handleMouse(int button, int state, int x, int y) {
       resetGame();
   } else if (action == 3) {
       startNextRound();
+  } else if (action == 4) {
+      replayRound();
   }
 }
 

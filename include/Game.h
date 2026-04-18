@@ -80,6 +80,7 @@ private:
     void resetGame();
     void nextRound();
     void startNextRound();
+    void replayRound();
     void updateRoundSelection();
 };
 

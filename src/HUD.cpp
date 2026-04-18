@@ -120,6 +120,7 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
     bool playerAlive = ecs.hasComponent<HealthComponent>(player) && ecs.getComponent<HealthComponent>(player).isAlive;
     bool enemyAlive = ecs.hasComponent<HealthComponent>(enemy) && ecs.getComponent<HealthComponent>(enemy).isAlive;
 
+    glDisable(GL_DEPTH_TEST);
     // --- GAME OVER / ROUND OVER OVERLAY ---
     if (gameOver || isRoundTransition) {
         glMatrixMode(GL_PROJECTION);
@@ -130,14 +131,31 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
         glMatrixMode(GL_MODELVIEW);
         glPushMatrix();
         glLoadIdentity();
-        
-        // Dark Overlay
+        // Dark Overlay (Full Screen)
         glDisable(GL_TEXTURE_2D);
-        glColor4f(0.0f, 0.0f, 0.0f, 0.6f);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0.0f, 0.0f, 0.0f, 0.7f);
         glBegin(GL_QUADS);
             glVertex2i(0, 0); glVertex2i(1280, 0);
             glVertex2i(1280, 720); glVertex2i(0, 720);
         glEnd();
+
+        // Background Box (Centered)
+        glColor3f(0.15f, 0.15f, 0.2f);
+        glBegin(GL_QUADS);
+            glVertex2i(400, 150); glVertex2i(880, 150);
+            glVertex2i(880, 500); glVertex2i(400, 500);
+        glEnd();
+        
+        // Border
+        glColor3f(0.8f, 0.8f, 0.9f);
+        glLineWidth(3.0f);
+        glBegin(GL_LINE_LOOP);
+            glVertex2i(400, 150); glVertex2i(880, 150);
+            glVertex2i(880, 500); glVertex2i(400, 500);
+        glEnd();
+        glLineWidth(1.0f);
 
         // Title Message
         glColor3f(1.0f, 1.0f, 1.0f);
@@ -148,37 +166,54 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
             glRasterPos2i(640 - (rating.length() * 5), 320);
             for (char c : rating) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
 
-            // PLAY AGAIN BUTTON (Red with Play Icon)
-            glColor3f(0.8f, 0.1f, 0.1f);
+            // REPLAY BUTTON
+            glColor3f(0.8f, 0.5f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(540, 200); glVertex2i(740, 200);
-                glVertex2i(740, 250); glVertex2i(540, 250);
+                glVertex2i(430, 200); glVertex2i(630, 200);
+                glVertex2i(630, 250); glVertex2i(430, 250);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
-            glBegin(GL_TRIANGLES);
-                glVertex2i(550, 215); glVertex2i(550, 235); glVertex2i(565, 225);
-            glEnd();
-            std::string btnText = "PLAY AGAIN";
-            glRasterPos2i(580, 218);
-            for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
-        } else {
-            msg = "ROUND " + std::to_string(round) + " COMPLETE";
-            // NEXT ROUND BUTTON (Green with Play Icon)
+            std::string rText = "REPLAY";
+            glRasterPos2i(495, 218);
+            for (char c : rText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+            // PLAY AGAIN/RESTART BUTTON
             glColor3f(0.1f, 0.7f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(540, 200); glVertex2i(740, 200);
-                glVertex2i(740, 250); glVertex2i(540, 250);
+                glVertex2i(650, 200); glVertex2i(850, 200);
+                glVertex2i(850, 250); glVertex2i(650, 250);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
-            glBegin(GL_TRIANGLES);
-                glVertex2i(550, 215); glVertex2i(550, 235); glVertex2i(565, 225);
+            std::string bText = "RESTART GAME";
+            glRasterPos2i(700, 218);
+            for (char c : bText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+        } else {
+            msg = "ROUND " + std::to_string(round) + " COMPLETE";
+            
+            // REPLAY ROUND BUTTON
+            glColor3f(0.8f, 0.5f, 0.1f);
+            glBegin(GL_QUADS);
+                glVertex2i(430, 200); glVertex2i(630, 200);
+                glVertex2i(630, 250); glVertex2i(430, 250);
             glEnd();
-            std::string btnText = "NEXT ROUND";
-            glRasterPos2i(580, 218);
-            for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+            glColor3f(1.0f, 1.0f, 1.0f);
+            std::string replayText = "REPLAY ROUND";
+            glRasterPos2i(470, 218);
+            for (char c : replayText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+            // NEXT ROUND BUTTON
+            glColor3f(0.1f, 0.7f, 0.1f);
+            glBegin(GL_QUADS);
+                glVertex2i(650, 200); glVertex2i(850, 200);
+                glVertex2i(850, 250); glVertex2i(650, 250);
+            glEnd();
+            glColor3f(1.0f, 1.0f, 1.0f);
+            std::string nextText = "NEXT ROUND";
+            glRasterPos2i(690, 218);
+            for (char c : nextText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
         }
         
-        glRasterPos2i(640 - (msg.length() * 7), 400);
+        glRasterPos2i(640 - (msg.length() * 7), 410);
         for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
         
         glPopMatrix();
@@ -285,17 +320,15 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
 
 int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, bool gameOver, bool isRoundTransition) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-        // Play Again Button Hitbox
-        if (gameOver) {
-            if (x >= 540 && x <= 740 && (720 - y) >= 200 && (720 - y) <= 250) {
-                return 2; // Restart action
+        // Unified Button Hitboxes (430-630 and 650-850)
+        if (gameOver || isRoundTransition) {
+            // Left Button: Replay Round (action 4)
+            if (x >= 430 && x <= 630 && (720 - y) >= 200 && (720 - y) <= 250) {
+                return 4; 
             }
-        }
-
-        // Next Round Button Hitbox
-        if (isRoundTransition) {
-            if (x >= 540 && x <= 740 && (720 - y) >= 200 && (720 - y) <= 250) {
-                return 3; // Next Round action
+            // Right Button: Next Round / Restart Game (action 3 / 2)
+            if (x >= 650 && x <= 850 && (720 - y) >= 200 && (720 - y) <= 250) {
+                return gameOver ? 2 : 3;
             }
         }
 
