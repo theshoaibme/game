@@ -34,8 +34,8 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
                     // 5 frames of kick animation
                     int frame = std::min(5, (int)(progress * 5.0f) + 1);
                     
-                    // Kick frames use "fliped" (single 'p') for Left direction
-                    std::string suffix = (dir == Direction::Left) ? "_fliped" : "";
+                    // Swapped logic: use _fliped for Right, original for Left
+                    std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
                     sprite.textureName = prefix + "_kick_" + std::to_string(frame) + suffix;
                     handledByCombat = true;
                 }
@@ -51,20 +51,17 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
         if (!handledByCombat && ecs.hasComponent<VelocityComponent>(entity)) {
             auto& vel = ecs.getComponent<VelocityComponent>(entity);
             if (!vel.isGrounded) {
-                // For now jump frames don't have separate flipped files in assets
-                // so we use the default and just flip UVs or just use them as is.
-                // Let's assume we use default for now.
-                if (vel.velocity.y > 5.0f) sprite.textureName = prefix + "_jump_1";
-                else if (vel.velocity.y < -5.0f) sprite.textureName = prefix + "_jump_3";
-                else sprite.textureName = prefix + "_jump_2";
+                std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
+                if (vel.velocity.y > 5.0f) sprite.textureName = prefix + "_jump_1" + suffix;
+                else if (vel.velocity.y < -5.0f) sprite.textureName = prefix + "_jump_3" + suffix;
+                else sprite.textureName = prefix + "_jump_2" + suffix;
                 handledByCombat = true; // Prevents idle from overriding
             }
         }
 
         // 3. Handle Idle/Root state if not attacking/jumping
         if (!handledByCombat) {
-            // Idle frames use "_flipped" (double 'p') for Left direction
-            std::string suffix = (dir == Direction::Left) ? "_flipped" : "";
+            std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
             sprite.textureName = prefix + "_root" + suffix;
         }
 

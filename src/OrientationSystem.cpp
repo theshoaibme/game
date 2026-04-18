@@ -8,11 +8,8 @@ void OrientationSystem::update(ECSCoordinator& ecs, const std::vector<Entity>& e
             
             // Logic: If direction is Left, we flip the sprite.
             // This assumes the original texture asset is facing Right.
-            if (dir.direction == Direction::Left) {
-                sprite.flipX = true;
-            } else {
-                sprite.flipX = false;
-            }
+            // No automatic flipping - we use separate texture assets for Left/Right
+            sprite.flipX = false;
         }
     }
 }

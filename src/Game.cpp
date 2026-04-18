@@ -70,7 +70,7 @@ bool Game::init() {
   playerRender.uvRect[1] = 1.0f;  // Flip Y start
   playerRender.uvRect[3] = -1.0f; // Flip Y height
   rm.loadTexture("assets/textures/character/default/hero/root.png", "hero_root");
-  rm.loadTexture("assets/textures/character/default/hero/root_flipped.png", "hero_root_flipped");
+  rm.loadTexture("assets/textures/character/default/hero/root_fliped.png", "hero_root_fliped");
   ecs_.addComponent(player_, playerRender);
 
   DirectionComponent playerDir;
@@ -100,7 +100,7 @@ bool Game::init() {
   enemyRender.uvRect[1] = 1.0f;  // Flip Y start
   enemyRender.uvRect[3] = -1.0f; // Flip Y height
   rm.loadTexture("assets/textures/character/default/enemy/root.png", "enemy_root");
-  rm.loadTexture("assets/textures/character/default/enemy/root_flipped.png", "enemy_root_flipped");
+  rm.loadTexture("assets/textures/character/default/enemy/root_fliped.png", "enemy_root_fliped");
   ecs_.addComponent(enemy_, enemyRender);
 
   DirectionComponent enemyDir;
@@ -125,20 +125,16 @@ bool Game::init() {
   enemyHealth.currentHealth = 300.0f;
   ecs_.addComponent(enemy_, enemyHealth);
 
-  // Load Jump Textures (3 Frames each)
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/hero/frame_1.png", "hero_jump_1");
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/hero/frame_2.png", "hero_jump_2");
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/hero/frame_3.png", "hero_jump_3");
-
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/enemy/frame_1.png", "enemy_jump_1");
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/enemy/frame_2.png", "enemy_jump_2");
-  ResourceManager::getInstance().loadTexture(
-      "assets/textures/character/jump/enemy/frame_3.png", "enemy_jump_3");
+  // Load Jump Textures (3 Frames each + Flipped versions)
+  for (int i = 1; i <= 3; ++i) {
+      std::string frame = std::to_string(i);
+      // Hero
+      rm.loadTexture(("assets/textures/character/jump/hero/frame_" + frame + ".png").c_str(), "hero_jump_" + frame);
+      rm.loadTexture(("assets/textures/character/jump/hero/frame_" + frame + "_fliped.png").c_str(), "hero_jump_" + frame + "_fliped");
+      // Enemy
+      rm.loadTexture(("assets/textures/character/jump/enemy/frame_" + frame + ".png").c_str(), "enemy_jump_" + frame);
+      rm.loadTexture(("assets/textures/character/jump/enemy/frame_" + frame + "_fliped.png").c_str(), "enemy_jump_" + frame + "_fliped");
+  }
 
   // Load Kick Textures (Default and Flipped)
   for (int i = 1; i <= 5; ++i) {
@@ -264,6 +260,11 @@ void Game::update(float dt) {
 
       // Update Position
       trans.position.y += vel.velocity.y * dt;
+      trans.position.x += vel.velocity.x * dt;
+
+      // Screen Boundary Clamping
+      if (trans.position.x > 24.0f) trans.position.x = 24.0f;
+      if (trans.position.x < -24.0f) trans.position.x = -24.0f;
 
 
       // Ground Check
@@ -316,8 +317,8 @@ void Game::update(float dt) {
     if (moveX != 0.0f) {
       pTrans.position.x += moveX * speed * dt;
       // Boundary check
-      if (pTrans.position.x > 38.0f) pTrans.position.x = 38.0f;
-      if (pTrans.position.x < -38.0f) pTrans.position.x = -38.0f;
+      if (pTrans.position.x > 24.0f) pTrans.position.x = 24.0f;
+      if (pTrans.position.x < -24.0f) pTrans.position.x = -24.0f;
 
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
         ecs_.getComponent<DirectionComponent>(player_).direction =
