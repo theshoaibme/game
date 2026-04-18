@@ -1,91 +1,65 @@
-# Strategic Battle Arena 2D (C++ + OpenGL GLUT)
+# ShadowStrike: Legacy Battle (C++ + OpenGL/GLUT)
 
-A colorful cartoon-style 2D strategic battle arena game for lab projects.
+A high-fidelity 2D fighting game engine built with a custom Entity Component System (ECS) and modern rendering techniques.
 
-## Features
+## 🚀 Overview / সংক্ষিপ্ত বিবরণ
 
-- OOP-based modular architecture
-- Player movement with WASD
-- 4 maps:
-	- Forest Arena
-	- Desert Arena
-	- Ice Map
-	- Industrial Zone
-- 6 bomb types:
-	- Normal Bomb
-	- Cluster Bomb
-	- Timer Bomb
-	- Sticky Bomb
-	- Smoke Bomb
-	- Flash Bomb
-- Health system, damage, collision, respawn
-- Breakable obstacles and zone control
-- HUD: health bar, score, bomb count, timer
-- Game over screen
+**ShadowStrike** is a 2D battle arena game where you engage in tactical combat against an AI-driven enemy. Built from the ground up using C++ and OpenGL, it demonstrates advanced game engine concepts like ECS, Sprite Batching, and FSM-based AI.
 
-## Class Structure
+**ShadowStrike** হলো একটি ২ডি ব্যাটল এরিনা গেম যেখানে আপনি এআই (AI) চালিত শত্রুর বিরুদ্ধে যুদ্ধ করেন। এটি সি++ (C++) এবং ওপেনজিএল (OpenGL) ব্যবহার করে তৈরি করা হয়েছে এবং এতে ECS, স্প্রাইট ব্যাচিং এবং এআই-এর মতো উন্নত গেম ইঞ্জিন কনসেপ্ট ব্যবহার করা হয়েছে।
 
-- `Player` class: movement stats, health, score, inventory, stun and respawn
-- `Bomb` class: all bomb behaviors and fuse/radius/damage config
-- `Game` class: main gameplay logic, loop update, render orchestration
-- `Map` class: map themes, walls, obstacles, zones, respawn points
-- `Collision` class: collision helpers (circle-circle, circle-rect, point-rect)
-- `UI` class: health bar, game info and game over drawing
+## ✨ Key Features / মূল বৈশিষ্ট্যসমূহ
 
-## Controls
+- **Custom ECS Architecture**: Modular and high-performance entity management.
+- **Combat System**: 4 distinct attack types (Kick, Punch, Knife, Gun) with unique hitboxes.
+- **Advanced AI**: State-machine driven enemy behavior (Idle, Chase, Attack).
+- **Modern Rendering**: Parallax scrolling, sprite batching, and GLSL shaders.
+- **Bilingual Support**: Foundation for English and Bangla localization.
+- **Tournament Mode**: Multi-round battle system with round-over UI.
 
-- Move: `W A S D`
-- Place selected bomb: `Space`
-- Select bomb:
-	- `1` Normal
-	- `2` Cluster
-	- `3` Timer
-	- `4` Sticky
-	- `5` Smoke
-	- `6` Flash
-- Select character:
-	- `7` Ranger
-	- `8` Bomber
-	- `9` Tank
-	- `0` Rogue
-- Select map:
-	- `F` Forest
-	- `D` Desert
-	- `I` Ice
-	- `O` Industrial
-- Restart after game over: `R`
-- Exit: `Esc`
+## 🛠️ Tech Stack / প্রযুক্তিসমূহ
 
-## Build (Linux)
+- **Language**: C++17
+- **Graphics**: OpenGL (Legacy Fixed Function + Modern Shaders)
+- **Windowing**: GLUT (FreeGLUT)
+- **Audio**: OpenAL
+- **Mathematics**: Custom `CustomMath.h` (Vectors, Matrices)
 
-Install dependencies:
+## 📖 Documentation / ডকুমেন্টেশন
 
+For a deep dive into the code logic and architecture, please see:
+[Full Architecture Walkthrough (English & Bangla)](file:///Users/ratulhasan/.gemini/antigravity/brain/bb7066f3-8065-4f97-a1e4-2fb2614f5212/walkthrough.md)
+
+## 🎮 Controls / কন্ট্রোলসমূহ
+
+| Action | Key |
+| :--- | :--- |
+| **Move** | `W`, `A`, `S`, `D` |
+| **Run** | `Left Shift` |
+| **Attack** | `F` or `J` |
+| **Select Attack** | `1` (Kick), `2` (Punch), `3` (Knife), `4` (Gun) |
+| **Exit** | `Esc` |
+
+## 🏗️ Building the Project / প্রজেক্টটি বিল্ড করা
+
+### Dependencies
+- **MacOS**: GLUT is built-in. Use Homebrew for OpenAL if needed.
+- **Linux**: `sudo apt install freeglut3-dev libopenal-dev`
+
+### Build Command
 ```bash
-sudo apt update
-sudo apt install -y build-essential cmake freeglut3-dev libglu1-mesa-dev mesa-common-dev
-```
-
-Configure and build:
-
-```bash
+# Using CMake
 cmake -S . -B build
-cmake --build build -j
-```
+cmake --build build
 
-Run:
-
-```bash
-./build/battle_arena
-```
-
-Alternative build with Makefile:
-
-```bash
+# Using Makefile
 make -j
-./battle_arena
 ```
 
-## Notes for Lab Project
+## 📜 Project Structure / প্রজেক্ট স্ট্রাকচার
 
-- Code is intentionally beginner-friendly but modular and extensible.
-- Multiplayer can be added later by extending `Game` with network/session management and separating local vs remote `Player` controllers.
+- `/src`: Implementation files (`.cpp`)
+- `/include`: Header files (`.h`)
+- `/assets`: Textures and sprites
+- `/music`: Sound effects and background tracks
+- `/shaders`: GLSL vertex and fragment shaders
