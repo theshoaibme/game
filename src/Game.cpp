@@ -160,8 +160,7 @@ bool Game::init() {
 
 void Game::resetGame() {
     currentRound_ = 1;
-    isGameOver_ = false;
-    isRoundTransition_ = false;
+    state_ = GameState::StartMenu;
     gameTime_ = 0.0f;
     
     auto& pHealth = ecs_.getComponent<HealthComponent>(player_);
@@ -183,9 +182,9 @@ void Game::resetGame() {
 
 void Game::nextRound() {
     if (currentRound_ >= maxRounds_) {
-        isGameOver_ = true;
+        state_ = GameState::GameOver;
     } else {
-        isRoundTransition_ = true;
+        state_ = GameState::RoundOver;
     }
 }
 
@@ -195,8 +194,7 @@ void Game::startNextRound() {
 }
 
 void Game::replayRound() {
-    isRoundTransition_ = false;
-    isGameOver_ = false;
+    state_ = GameState::Playing;
     
     auto& pHealth = ecs_.getComponent<HealthComponent>(player_);
     pHealth.maxHealth = 300.0f;
@@ -285,23 +283,23 @@ void Game::update(float dt) {
   bool playerDead = ecs_.hasComponent<HealthComponent>(player_) && !ecs_.getComponent<HealthComponent>(player_).isAlive;
   bool enemyDead = ecs_.hasComponent<HealthComponent>(enemy_) && !ecs_.getComponent<HealthComponent>(enemy_).isAlive;
 
-  if (playerDead && !isGameOver_) {
-      isGameOver_ = true;
+  if (playerDead && state_ == GameState::Playing) {
+      state_ = GameState::GameOver;
   }
   
-  if (enemyDead && !isGameOver_ && !isRoundTransition_) {
+  if (enemyDead && state_ == GameState::Playing) {
       nextRound();
   }
 
   animSystem_.update(dt, ecs_, entities_);
   orientSystem_.update(ecs_, entities_);
 
-  if (!isGameOver_ && !isRoundTransition_) {
+  if (state_ == GameState::Playing) {
       aiSystem_.update(dt, ecs_, entities_, player_, audioManager_, sfxKickHit_, sfxEnemyKickAttempt_);
   }
 
   // --- REAL-LIFE PLAYER CONTROLS ---
-  if (!isGameOver_ && !isRoundTransition_ && ecs_.hasComponent<HealthComponent>(player_) && 
+  if (state_ == GameState::Playing && ecs_.hasComponent<HealthComponent>(player_) && 
       ecs_.getComponent<HealthComponent>(player_).isAlive) {
     auto &pTrans = ecs_.getComponent<TransformComponent>(player_);
     auto &pVel = ecs_.getComponent<VelocityComponent>(player_);
@@ -423,7 +421,7 @@ void Game::renderWorld() {
 
   // 2. Health Bars
   spriteRenderer_.setMode(4); // Solid Color Mode
-  if (!isGameOver_ && !isRoundTransition_) {
+  if (state_ == GameState::Playing) {
     for (Entity i = 0; i < MAX_ENTITIES; ++i) {
       if (ecs_.hasComponent<TransformComponent>(i) &&
           ecs_.hasComponent<HealthComponent>(i)) {
@@ -469,7 +467,7 @@ void Game::renderWorld() {
   spriteRenderer_.end();
 
   // 3. Health Percentages (2D Overlay)
-  if (!isGameOver_ && !isRoundTransition_) {
+  if (state_ == GameState::Playing) {
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
@@ -508,7 +506,7 @@ void Game::renderWorld() {
 }
 
 void Game::renderHUD() {
-  hud_.render(ecs_, player_, enemy_, currentRound_, isGameOver_, isRoundTransition_);
+  hud_.render(ecs_, player_, enemy_, currentRound_, state_);
 }
 
 void Game::handleInput(int key, int action) {
@@ -528,13 +526,15 @@ void Game::handleSpecialInput(int key, int action) {
 }
 
 void Game::handleMouse(int button, int state, int x, int y) {
-  int action = hud_.handleMouse(button, state, x, y, ecs_, player_, isGameOver_, isRoundTransition_);
+  int action = hud_.handleMouse(button, state, x, y, ecs_, player_, state_);
   if (action == 2) {
       resetGame();
   } else if (action == 3) {
       startNextRound();
   } else if (action == 4) {
       replayRound();
+  } else if (action == 5) {
+      state_ = GameState::Playing;
   }
 }
 

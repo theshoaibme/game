@@ -23,6 +23,7 @@
 #include "BackgroundRenderer.h"
 #include "HUD.h"
 #include "AudioManager.h"
+#include "GameState.h"
 
 #include <unordered_map>
 
@@ -41,6 +42,7 @@ public:
     void shutdown();
 
 private:
+    GameState state_ = GameState::StartMenu;
     void updatePlaying(float dt);
     void renderWorld();
     void renderHUD();
@@ -69,8 +71,6 @@ private:
     float gameTime_ = 0.0f;
     int currentRound_ = 1;
     const int maxRounds_ = 4;
-    bool isGameOver_ = false;
-    bool isRoundTransition_ = false;
     float roundTimer_ = 0.0f;
     
     ALuint sfxKickHit_ = 0;

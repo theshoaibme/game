@@ -30,6 +30,7 @@ struct ArmorComponent {
 
 #include "ECS.h"
 #include "Components.h"
+#include "GameState.h"
 
 class HUD {
 public:
@@ -38,8 +39,8 @@ public:
     void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
     
     // New unified render and interaction logic
-    void render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bool gameOver, bool isRoundTransition);
-    int handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, bool gameOver, bool isRoundTransition);
+    void render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state);
+    int handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, GameState gameState);
 
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);

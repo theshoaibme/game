@@ -116,13 +116,14 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
     }
 }
 
-void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bool gameOver, bool isRoundTransition) {
+void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state) {
     bool playerAlive = ecs.hasComponent<HealthComponent>(player) && ecs.getComponent<HealthComponent>(player).isAlive;
     bool enemyAlive = ecs.hasComponent<HealthComponent>(enemy) && ecs.getComponent<HealthComponent>(enemy).isAlive;
 
+    glUseProgram(0);
     glDisable(GL_DEPTH_TEST);
-    // --- GAME OVER / ROUND OVER OVERLAY ---
-    if (gameOver || isRoundTransition) {
+    // --- START MENU / GAME OVER / ROUND OVER OVERLAY ---
+    if (state != GameState::Playing) {
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
         glLoadIdentity();
@@ -160,7 +161,29 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
         // Title Message
         glColor3f(1.0f, 1.0f, 1.0f);
         std::string msg = "";
-        if (gameOver) {
+        
+        if (state == GameState::StartMenu) {
+            msg = "SHADOW STRIKE: LEGACY BATTLE";
+            
+            // START GAME BUTTON
+            glColor3f(0.1f, 0.6f, 0.8f);
+            glBegin(GL_QUADS);
+                glVertex2i(540, 200); glVertex2i(740, 200);
+                glVertex2i(740, 260); glVertex2i(540, 260);
+            glEnd();
+            glColor3f(1.0f, 1.0f, 1.0f);
+            std::string btnText = "START GAME";
+            glRasterPos2i(580, 222);
+            for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+            
+            glRasterPos2i(640 - (msg.length() * 8), 410);
+            for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
+            
+            std::string sub = "PREPARE FOR ROUND 1";
+            glRasterPos2i(640 - (sub.length() * 5), 360);
+            for (char c : sub) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+        } else if (state == GameState::GameOver) {
             msg = playerAlive ? "VICTORY! ALL ROUNDS COMPLETE" : "DEFEAT! BETTER LUCK NEXT TIME";
             std::string rating = playerAlive ? "RATING: S++" : "RATING: F";
             glRasterPos2i(640 - (rating.length() * 5), 320);
@@ -187,7 +210,11 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
             std::string bText = "RESTART GAME";
             glRasterPos2i(700, 218);
             for (char c : bText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
-        } else {
+
+            glRasterPos2i(640 - (msg.length() * 7), 410);
+            for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
+
+        } else if (state == GameState::RoundOver) {
             msg = "ROUND " + std::to_string(round) + " COMPLETE";
             
             // REPLAY ROUND BUTTON
@@ -211,10 +238,10 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
             std::string nextText = "NEXT ROUND";
             glRasterPos2i(690, 218);
             for (char c : nextText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+
+            glRasterPos2i(640 - (msg.length() * 7), 410);
+            for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
         }
-        
-        glRasterPos2i(640 - (msg.length() * 7), 410);
-        for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
         
         glPopMatrix();
         glMatrixMode(GL_PROJECTION);
@@ -224,7 +251,7 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
     }
 
     // Round Indicator (Top Center)
-    if (!gameOver) {
+    if (state != GameState::StartMenu && state != GameState::GameOver) {
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
         glLoadIdentity();
@@ -318,21 +345,30 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bo
     glEnable(GL_DEPTH_TEST);
 }
 
-int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, bool gameOver, bool isRoundTransition) {
+int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, GameState gameState) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+        int hudY = 720 - y;
+
+        // Start Menu Button
+        if (gameState == GameState::StartMenu) {
+            if (x >= 540 && x <= 740 && hudY >= 200 && hudY <= 260) {
+                return 5; // Start action
+            }
+            return 0;
+        }
+
         // Unified Button Hitboxes (430-630 and 650-850)
-        if (gameOver || isRoundTransition) {
+        if (gameState == GameState::GameOver || gameState == GameState::RoundOver) {
             // Left Button: Replay Round (action 4)
-            if (x >= 430 && x <= 630 && (720 - y) >= 200 && (720 - y) <= 250) {
+            if (x >= 430 && x <= 630 && hudY >= 200 && hudY <= 250) {
                 return 4; 
             }
             // Right Button: Next Round / Restart Game (action 3 / 2)
-            if (x >= 650 && x <= 850 && (720 - y) >= 200 && (720 - y) <= 250) {
-                return gameOver ? 2 : 3;
+            if (x >= 650 && x <= 850 && hudY >= 200 && hudY <= 250) {
+                return (gameState == GameState::GameOver) ? 2 : 3;
             }
         }
 
-        int hudY = 720 - y;
         auto& combat = ecs.getComponent<CombatComponent>(player);
         if (x >= 1210 && x <= 1260) {
             if (hudY >= 670 && hudY <= 695) combat.activeAttack = AttackType::Kick;
