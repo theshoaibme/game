@@ -8,5 +8,5 @@
 class AISystem {
 public:
     void update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& entities, Entity targetEntity, 
-                AudioManager& audio, uint32_t sfxHit, uint32_t sfxAttempt);
+                AudioManager& audio, uint32_t sfxHit, uint32_t sfxAttempt, class ParticleSystem& ps, class HUD& hud);
 };

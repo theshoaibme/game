@@ -1,10 +1,12 @@
 #include "../include/AISystem.h"
 #include <cmath>
+#include "../include/ParticleSystem.h"
+#include "../include/HUD.h"
 
 void AISystem::update(float dt, ECSCoordinator &ecs,
                       const std::vector<Entity> &entities, Entity targetEntity,
                       AudioManager &audio, uint32_t sfxHit,
-                      uint32_t sfxAttempt) {
+                      uint32_t sfxAttempt, ParticleSystem& ps, HUD& hud) {
   if (!ecs.hasComponent<TransformComponent>(targetEntity))
     return;
   auto &targetTrans = ecs.getComponent<TransformComponent>(targetEntity);
@@ -78,6 +80,14 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
 
             // Play hit sound (kick-sound)
             audio.playSound(sfxHit, targetTrans.position, 1.0f, false);
+
+            // Spawn Effects
+            math::Vec3 hitPos = targetTrans.position;
+            hitPos.y += 2.0f;
+            float dir = (trans.position.x < targetTrans.position.x) ? 1.0f : -1.0f;
+            ps.spawnBlood(hitPos, math::Vec3(dir * 2.0f, 1.0f, 0.0f));
+            ps.spawnHitSpark(hitPos, math::Vec3(1, 0.4, 0.4));
+            hud.spawnCombatText(hitPos, "ENEMY HIT!", math::Vec4(1, 0, 0, 1));
 
             if (health.currentHealth <= 0) {
               health.currentHealth = 0;

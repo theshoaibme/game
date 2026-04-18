@@ -1,9 +1,9 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude
+CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude -I/usr/local/include -I/opt/homebrew/include -DGL_SILENCE_DEPRECATION
 ifeq ($(shell uname), Darwin)
-    LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL
+    LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL -L/usr/local/lib -L/opt/homebrew/lib
 else
-    LDFLAGS = -lglut -lGL -lGLU
+    LDFLAGS = -lglut -lGL -lGLU -lGLEW
 endif
 
 SRC_DIR = src
@@ -25,7 +25,12 @@ SRC = $(SRC_DIR)/main.cpp \
       $(SRC_DIR)/AISystem.cpp \
       $(SRC_DIR)/HUD.cpp \
       $(SRC_DIR)/ShaderProgram.cpp \
-      $(SRC_DIR)/AudioManager.cpp
+      $(SRC_DIR)/AudioManager.cpp \
+      $(SRC_DIR)/Collision.cpp \
+      $(SRC_DIR)/ParticleSystem.cpp \
+      $(SRC_DIR)/Player.cpp \
+      $(SRC_DIR)/Enemy.cpp \
+      $(SRC_DIR)/Combat.cpp
 
 OBJ = $(SRC:.cpp=.o)
 TARGET = battle_arena

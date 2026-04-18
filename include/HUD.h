@@ -42,6 +42,18 @@ public:
     void render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state);
     int handleMouse(int button, int state, int x, int y, int windowWidth, int windowHeight, ECSCoordinator& ecs, Entity player, GameState gameState);
 
+    struct CombatText {
+        math::Vec3 worldPos;
+        std::string text;
+        math::Vec4 color;
+        float life = 1.0f;
+        float velocityY = 2.0f;
+    };
+
+    void spawnCombatText(const math::Vec3& worldPos, const std::string& text, const math::Vec4& color);
+    void update(float dt);
+    void drawCombatTexts(SpriteBatcher& batcher, const math::Mat4& viewProj);
+
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);
     void drawHearts(SpriteBatcher& batcher, int health, float time);
@@ -49,6 +61,7 @@ private:
     void drawArmor(SpriteBatcher& batcher);
 
     GLuint atlas_ = 0;
+    std::vector<CombatText> combatTexts_;
     
     // Precision UV Constants (100% Accurrate to generated atlas)
     const math::Vec4 uvHeartFull = {0.0f, 0.0f, 0.11f, 0.11f};

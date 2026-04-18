@@ -1,8 +1,7 @@
 #pragma once
 
 #include <vector>
-
-#include <glm/glm.hpp>
+#include "CustomMath.h"
 
 struct Missile;
 
@@ -17,13 +16,13 @@ enum class EnemyState {
 class Enemy {
 public:
     Enemy();
-    explicit Enemy(const glm::vec3& spawnPos);
+    explicit Enemy(const math::Vec3& spawnPos);
 
-    void update(float dt, const glm::vec3& playerPos);
+    void update(float dt, const math::Vec3& playerPos);
     void takeDamage(float amount);
     void render() const;
 
-    glm::vec3 getPosition() const { return position_; }
+    math::Vec3 getPosition() const { return position_; }
     float getHP() const { return hp_; }
     float getSpeed() const { return speed_; }
     float getAttackRange() const { return attackRange_; }
@@ -32,7 +31,7 @@ public:
     bool isDead() const { return currentState_ == EnemyState::DEAD; }
 
 private:
-    glm::vec3 position_{0.0f};
+    math::Vec3 position_{0.0f, 0.0f, 0.0f};
     float hp_ = 80.0f;
     float speed_ = 3.0f;
 
@@ -45,8 +44,8 @@ private:
 
 class EnemyManager {
 public:
-    void spawnWave(int count, const glm::vec3& arenaCenter);
-    void updateAll(float dt, const glm::vec3& playerPos);
+    void spawnWave(int count, const math::Vec3& arenaCenter);
+    void updateAll(float dt, const math::Vec3& playerPos);
     void checkAllCollisions(std::vector<Missile>& missiles);
 
     std::vector<Enemy>& enemies() { return enemies_; }

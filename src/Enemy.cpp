@@ -1,24 +1,19 @@
 #include "Enemy.h"
 
 #include <algorithm>
-
-#include <GL/glew.h>
-#include <glm/geometric.hpp>
-#include <glm/gtc/constants.hpp>
+#include <cmath>
 
 #include "Combat.h"
 
 Enemy::Enemy() = default;
 
-Enemy::Enemy(const glm::vec3& spawnPos) : position_(spawnPos) {}
+Enemy::Enemy(const math::Vec3& spawnPos) : position_(spawnPos) {}
 
-void Enemy::update(float dt, const glm::vec3& playerPos) {
-    if (currentState_ == EnemyState::DEAD) {
-        return;
-    }
+void Enemy::update(float dt, const math::Vec3& playerPos) {
+    if (currentState_ == EnemyState::DEAD) return;
 
-    const glm::vec3 toPlayer = playerPos - position_;
-    const float dist = glm::length(toPlayer);
+    const math::Vec3 toPlayer = playerPos - position_;
+    const float dist = math::Vec3::length(toPlayer);
 
     if (hp_ <= 0.0f) {
         currentState_ = EnemyState::DEAD;
@@ -39,19 +34,21 @@ void Enemy::update(float dt, const glm::vec3& playerPos) {
         case EnemyState::IDLE:
             break;
         case EnemyState::CHASE: {
-            glm::vec3 dir = (dist > 0.001f) ? glm::normalize(toPlayer) : glm::vec3(0.0f);
-            position_ += dir * speed_ * dt;
+            math::Vec3 dir = (dist > 0.001f) ? math::Vec3::normalize(toPlayer) : math::Vec3(0.0f, 0.0f, 0.0f);
+            position_.x += dir.x * speed_ * dt;
+            position_.y += dir.y * speed_ * dt;
+            position_.z += dir.z * speed_ * dt;
             break;
         }
         case EnemyState::ATTACK:
             attackCooldown_ -= dt;
-            if (attackCooldown_ <= 0.0f) {
-                attackCooldown_ = 1.0f;
-            }
+            if (attackCooldown_ <= 0.0f) attackCooldown_ = 1.0f;
             break;
         case EnemyState::ESCAPE: {
-            glm::vec3 away = (dist > 0.001f) ? -glm::normalize(toPlayer) : glm::vec3(0.0f);
-            position_ += away * (speed_ * 1.3f) * dt;
+            math::Vec3 away = (dist > 0.001f) ? math::Vec3::normalize(toPlayer) * -1.0f : math::Vec3(0.0f, 0.0f, 0.0f);
+            position_.x += away.x * (speed_ * 1.3f) * dt;
+            position_.y += away.y * (speed_ * 1.3f) * dt;
+            position_.z += away.z * (speed_ * 1.3f) * dt;
             break;
         }
         case EnemyState::DEAD:
@@ -60,10 +57,7 @@ void Enemy::update(float dt, const glm::vec3& playerPos) {
 }
 
 void Enemy::takeDamage(float amount) {
-    if (currentState_ == EnemyState::DEAD || amount <= 0.0f) {
-        return;
-    }
-
+    if (currentState_ == EnemyState::DEAD || amount <= 0.0f) return;
     hp_ -= amount;
     if (hp_ <= 0.0f) {
         hp_ = 0.0f;
@@ -72,50 +66,36 @@ void Enemy::takeDamage(float amount) {
 }
 
 void Enemy::render() const {
-    if (currentState_ == EnemyState::DEAD) {
-        return;
-    }
+    if (currentState_ == EnemyState::DEAD) return;
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
-void EnemyManager::spawnWave(int count, const glm::vec3& arenaCenter) {
+void EnemyManager::spawnWave(int count, const math::Vec3& arenaCenter) {
     enemies_.clear();
     enemies_.reserve(static_cast<size_t>(count));
-
     const float radius = 15.0f;
     for (int i = 0; i < count; ++i) {
-        const float angle = glm::two_pi<float>() * (static_cast<float>(i) / std::max(1, count));
-        glm::vec3 pos = arenaCenter + glm::vec3(std::cos(angle) * radius, 0.0f, std::sin(angle) * radius);
+        const float angle = 2.0f * M_PI * (static_cast<float>(i) / std::max(1, count));
+        math::Vec3 pos = arenaCenter + math::Vec3(std::cos(angle) * radius, 0.0f, std::sin(angle) * radius);
         enemies_.emplace_back(pos);
     }
 }
 
-void EnemyManager::updateAll(float dt, const glm::vec3& playerPos) {
-    for (Enemy& enemy : enemies_) {
-        enemy.update(dt, playerPos);
-    }
+void EnemyManager::updateAll(float dt, const math::Vec3& playerPos) {
+    for (Enemy& enemy : enemies_) enemy.update(dt, playerPos);
 }
 
 void EnemyManager::checkAllCollisions(std::vector<Missile>& missiles) {
     for (Missile& missile : missiles) {
-        if (!missile.active) {
-            continue;
-        }
-
+        if (!missile.active) continue;
         for (Enemy& enemy : enemies_) {
-            if (enemy.isDead()) {
-                continue;
-            }
-
-            if (glm::distance(enemy.getPosition(), missile.position) < 1.5f) {
+            if (enemy.isDead()) continue;
+            if (math::Vec3::distance(enemy.getPosition(), missile.position) < 1.5f) {
                 enemy.takeDamage(30.0f);
                 missile.active = false;
                 break;
             }
         }
     }
-
-    enemies_.erase(
-        std::remove_if(enemies_.begin(), enemies_.end(), [](const Enemy& e) { return e.isDead(); }),
-        enemies_.end());
+    enemies_.erase(std::remove_if(enemies_.begin(), enemies_.end(), [](const Enemy& e) { return e.isDead(); }), enemies_.end());
 }

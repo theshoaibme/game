@@ -116,6 +116,41 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
     }
 }
 
+void HUD::spawnCombatText(const math::Vec3& worldPos, const std::string& text, const math::Vec4& color) {
+    combatTexts_.push_back({worldPos, text, color, 1.0f, 2.5f});
+}
+
+void HUD::update(float dt) {
+    for (auto it = combatTexts_.begin(); it != combatTexts_.end(); ) {
+        it->life -= dt;
+        it->worldPos.y += it->velocityY * dt;
+        it->velocityY *= 0.95f; // Decelerate rise
+        if (it->life <= 0) {
+            it = combatTexts_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void HUD::drawCombatTexts(SpriteBatcher& batcher, const math::Mat4& viewProj) {
+    for (const auto& ct : combatTexts_) {
+        // Simple projection: world to screen-ish HUD space
+        math::Vec4 clipPos = viewProj * math::Vec4(ct.worldPos.x, ct.worldPos.y, ct.worldPos.z, 1.0f);
+        if (clipPos.w <= 0.0f) continue;
+        
+        float ndcX = clipPos.x / clipPos.w;
+        float ndcY = clipPos.y / clipPos.w;
+        
+        float hudX = (ndcX + 1.0f) * 0.5f;
+        float hudY = (ndcY + 1.0f) * 0.5f;
+
+        // Draw with fading alpha and slight scaling pulse
+        float scale = 1.0f + (1.0f - ct.life) * 0.5f;
+        drawString(batcher, hudX, hudY, ct.text, scale);
+    }
+}
+
 void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state) {
     bool playerAlive = ecs.hasComponent<HealthComponent>(player) && ecs.getComponent<HealthComponent>(player).isAlive;
     bool enemyAlive = ecs.hasComponent<HealthComponent>(enemy) && ecs.getComponent<HealthComponent>(enemy).isAlive;

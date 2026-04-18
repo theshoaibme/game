@@ -7,6 +7,14 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
+#define glBindVertexArray glBindVertexArrayAPPLE
+#define glGenVertexArrays glGenVertexArraysAPPLE
+#define glDeleteVertexArrays glDeleteVertexArraysAPPLE
+#endif
+
 namespace math {
 
 struct Vec2 {
@@ -17,12 +25,33 @@ struct Vec2 {
 struct Vec4 {
     float x, y, z, w;
     Vec4(float x = 0, float y = 0, float z = 0, float w = 0) : x(x), y(y), z(z), w(w) {}
+    
+    static Vec4 lerp(const Vec4& a, const Vec4& b, float t) {
+        return Vec4(
+            a.x + (b.x - a.x) * t,
+            a.y + (b.y - a.y) * t,
+            a.z + (b.z - a.z) * t,
+            a.w + (b.w - a.w) * t
+        );
+    }
 };
 
 struct Vec3 {
     float x, y, z;
     Vec3(float x = 0, float y = 0, float z = 0) : x(x), y(y), z(z) {}
     Vec3 operator+(const Vec3& rhs) const { return Vec3(x + rhs.x, y + rhs.y, z + rhs.z); }
+    Vec3 operator-(const Vec3& rhs) const { return Vec3(x - rhs.x, y - rhs.y, z - rhs.z); }
+    Vec3 operator*(float s) const { return Vec3(x * s, y * s, z * s); }
+    
+    static float length(const Vec3& v) { return std::sqrt(v.x*v.x + v.y*v.y + v.z*v.z); }
+    static Vec3 normalize(const Vec3& v) {
+        float l = length(v);
+        if (l < 0.0001f) return Vec3(0, 0, 0);
+        return Vec3(v.x / l, v.y / l, v.z / l);
+    }
+    static float distance(const Vec3& a, const Vec3& b) {
+        return length(a - b);
+    }
 };
 
 struct Mat4 {
@@ -140,6 +169,15 @@ struct Mat4 {
             }
         }
         return res;
+    }
+
+    Vec4 operator*(const Vec4& v) const {
+        return Vec4(
+            m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12] * v.w,
+            m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13] * v.w,
+            m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14] * v.w,
+            m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15] * v.w
+        );
     }
 };
 

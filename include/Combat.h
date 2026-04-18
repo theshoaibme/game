@@ -2,16 +2,20 @@
 
 #include <vector>
 
-#include <GL/glew.h>
-#include <glm/glm.hpp>
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
+#include "CustomMath.h"
 
 class Enemy;
 class Player;
 
 struct Missile {
-    glm::vec3 position{0.0f};
-    glm::vec3 direction{0.0f, 0.0f, -1.0f};
-    glm::vec3 velocity{0.0f};
+    math::Vec3 position{0.0f, 0.0f, 0.0f};
+    math::Vec3 direction{0.0f, 0.0f, -1.0f};
+    math::Vec3 velocity{0.0f, 0.0f, 0.0f};
     float speed = 30.0f;
     float lifetime = 3.0f;
     bool active = false;
@@ -21,7 +25,7 @@ struct Missile {
 };
 
 struct Bomb {
-    glm::vec3 position{0.0f};
+    math::Vec3 position{0.0f, 0.0f, 0.0f};
     float timer = 3.0f;
     float blastRadius = 8.0f;
     bool exploded = false;
@@ -33,8 +37,8 @@ struct Bomb {
 
 class CombatManager {
 public:
-    void fireMissile(const glm::vec3& from, const glm::vec3& direction);
-    void placeBomb(const glm::vec3& position);
+    void fireMissile(const math::Vec3& from, const math::Vec3& direction);
+    void placeBomb(const math::Vec3& position);
     void updateAll(float dt, std::vector<Enemy>& enemies, Player& player);
 
     std::vector<Missile>& missiles() { return missiles_; }

@@ -15,7 +15,6 @@
 #include "Types.h"
 
 namespace {
-HUD gHud;
 }
 
 Game::Game() : camera_(math::Vec3(0.0f, 0.5f, 34.0f)) {}
@@ -23,6 +22,9 @@ Game::~Game() {}
 
 bool Game::init() {
   std::cout << "[GAME] Initializing High-Fidelity Engine..." << std::endl;
+  
+  // Initialize Particle System (OpenGL context is valid here)
+  particleSystem_.initBuffers();
 
   LocalizationManager::getInstance().init();
   LocalizationManager::getInstance().setLanguage(
@@ -294,9 +296,11 @@ void Game::update(float dt) {
 
   animSystem_.update(dt, ecs_, entities_);
   orientSystem_.update(ecs_, entities_);
+  particleSystem_.update(dt);
+  hud_.update(dt);
 
   if (state_ == GameState::Playing) {
-      aiSystem_.update(dt, ecs_, entities_, player_, audioManager_, sfxKickHit_, sfxEnemyKickAttempt_);
+      aiSystem_.update(dt, ecs_, entities_, player_, audioManager_, sfxKickHit_, sfxEnemyKickAttempt_, particleSystem_, hud_);
   }
 
   // --- REAL-LIFE PLAYER CONTROLS ---
@@ -353,6 +357,23 @@ void Game::update(float dt) {
           if (dist < 4.5f && eHealth.isAlive) {
             eHealth.currentHealth -= 15.0f;
             
+            // Spawn Effects
+            math::Vec3 hitPos = eTrans.position;
+            hitPos.y += 2.0f; // Aim for chest height
+            float dir = (pTrans.position.x < eTrans.position.x) ? 1.0f : -1.0f;
+            particleSystem_.spawnBlood(hitPos, math::Vec3(dir * 2.0f, 1.0f, 0.0f));
+            
+            if (pCombat.activeAttack == AttackType::Kick) {
+                particleSystem_.spawnHitSpark(hitPos, math::Vec3(1.0f, 0.8f, 0.2f));
+                hud_.spawnCombatText(hitPos, "KICK!", math::Vec4(1, 0.5, 0, 1));
+            } else if (pCombat.activeAttack == AttackType::Punch) {
+                particleSystem_.spawnHitSpark(hitPos, math::Vec3(0.9f, 0.9f, 0.9f));
+                hud_.spawnCombatText(hitPos, "PUNCH!", math::Vec4(0.8, 0.8, 1, 1));
+            } else {
+                particleSystem_.spawnHitSpark(hitPos, math::Vec3(1, 0, 0));
+                hud_.spawnCombatText(hitPos, "HIT!", math::Vec4(1, 0, 0, 1));
+            }
+
             // Play hit sound (kick-sound) if it's a kick or any hit for now as requested
             audioManager_.playSound(sfxKickHit_, eTrans.position, 1.0f, false);
 
@@ -467,6 +488,9 @@ void Game::renderWorld() {
   spriteRenderer_.setMode(0); // Back to texture mode
   spriteRenderer_.end();
 
+  // Render Particles
+  particleSystem_.render(projection * view);
+
   // 3. Health Percentages (2D Overlay)
   if (state_ == GameState::Playing) {
     glMatrixMode(GL_PROJECTION);
@@ -504,6 +528,12 @@ void Game::renderWorld() {
   
   // Render HUD last
   renderHUD();
+  
+  // Render Combat Texts (Overlay)
+  mainShader_->use();
+  spriteRenderer_.begin(projection * view);
+  hud_.drawCombatTexts(spriteRenderer_, projection * view);
+  spriteRenderer_.end();
 }
 
 void Game::renderHUD() {

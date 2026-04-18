@@ -23,6 +23,7 @@
 #include "BackgroundRenderer.h"
 #include "HUD.h"
 #include "AudioManager.h"
+#include "ParticleSystem.h"
 #include "GameState.h"
 
 #include <unordered_map>
@@ -58,6 +59,7 @@ private:
     ParallaxSystem parallaxSystem_;
     StageRenderer stageRenderer_;
     BackgroundRenderer backgroundRenderer_;
+    ParticleSystem particleSystem_;
     std::unique_ptr<ShaderProgram> mainShader_;
     
     Camera camera_;
