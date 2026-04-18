@@ -24,7 +24,8 @@ SRC = $(SRC_DIR)/main.cpp \
       $(SRC_DIR)/OrientationSystem.cpp \
       $(SRC_DIR)/AISystem.cpp \
       $(SRC_DIR)/HUD.cpp \
-      $(SRC_DIR)/ShaderProgram.cpp
+      $(SRC_DIR)/ShaderProgram.cpp \
+      $(SRC_DIR)/AudioManager.cpp
 
 OBJ = $(SRC:.cpp=.o)
 TARGET = battle_arena

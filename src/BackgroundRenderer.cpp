@@ -46,22 +46,21 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
     batcher.setMode(0);
 
     float bgColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-
     // Draw layers from back to front
     for (size_t i = 0; i < bgTextures_.size(); ++i) {
         // Parallax effect: Shift UVs based on camera position
         // Furthest layer (i=0) moves slowest
         float parallaxFactor = 0.001f * std::pow(4.0f, (float)i); 
-        float offsetX = cameraPos.x * parallaxFactor;
-        
-        // Flip Y and apply UV offset for scrolling
-        float uvRect[4] = {offsetX, 1.0f, 1.0f, -1.0f}; 
+        float speed = (i + 1) * parallaxScale_;
+        float x = -cameraPos.x * speed;
+        float color[4] = {0.5f, 0.5f, 0.5f, 1.0f}; 
+        float uv[4] = {x, 1.0f, 1.0f, -1.0f}; 
         
         // Draw quad that covers the entire NDC screen (-1.0 to 1.0)
         // SpriteBatcher vertices are -0.5 to 0.5, so size 2.0 fills the screen
         // Use Z near 0.9 to ensure background is behind perspective objects
         batcher.draw(bgTextures_[i], math::Vec3(0.0f, 0.0f, 0.9f - (float)i * 0.01f), 
-                    math::Vec2(2.0f, 2.0f), 0.0f, bgColor, uvRect);
+                    math::Vec2(2.0f, 2.0f), 0.0f, color, uv);
     }
 
     // Restore original ViewProjection matrix for subsequent rendering

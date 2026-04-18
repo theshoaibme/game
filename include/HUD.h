@@ -40,8 +40,8 @@ public:
     void drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale);
     
     // New unified render and interaction logic
-    void render(ECSCoordinator& ecs, Entity player, Entity enemy);
-    bool handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player);
+    void render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bool gameOver, bool isRoundTransition);
+    int handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, bool gameOver, bool isRoundTransition);
 
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);

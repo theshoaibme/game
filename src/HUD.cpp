@@ -116,24 +116,12 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
     }
 }
 
-void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy) {
-    glUseProgram(0);
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_LIGHTING);
+void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, bool gameOver, bool isRoundTransition) {
+    bool playerAlive = ecs.hasComponent<HealthComponent>(player) && ecs.getComponent<HealthComponent>(player).isAlive;
+    bool enemyAlive = ecs.hasComponent<HealthComponent>(enemy) && ecs.getComponent<HealthComponent>(enemy).isAlive;
 
-    bool playerAlive = true;
-    bool enemyAlive = true;
-
-    if (ecs.hasComponent<HealthComponent>(player)) {
-        playerAlive = ecs.getComponent<HealthComponent>(player).isAlive;
-    }
-    if (ecs.hasComponent<HealthComponent>(enemy)) {
-        enemyAlive = ecs.getComponent<HealthComponent>(enemy).isAlive;
-    }
-
-    // --- VICTORY / DEFEAT MESSAGE ---
-    if (!enemyAlive || !playerAlive) {
-        glDisable(GL_TEXTURE_2D);
+    // --- GAME OVER / ROUND OVER OVERLAY ---
+    if (gameOver || isRoundTransition) {
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
         glLoadIdentity();
@@ -143,16 +131,80 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy) {
         glPushMatrix();
         glLoadIdentity();
         
+        // Dark Overlay
+        glDisable(GL_TEXTURE_2D);
+        glColor4f(0.0f, 0.0f, 0.0f, 0.6f);
+        glBegin(GL_QUADS);
+            glVertex2i(0, 0); glVertex2i(1280, 0);
+            glVertex2i(1280, 720); glVertex2i(0, 720);
+        glEnd();
+
+        // Title Message
         glColor3f(1.0f, 1.0f, 1.0f);
-        std::string msg = !enemyAlive ? "YOU WIN" : "GAME OVER";
-        glRasterPos2i(640 - (msg.length() * 5), 360);
-        for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+        std::string msg = "";
+        if (gameOver) {
+            msg = playerAlive ? "VICTORY! ALL ROUNDS COMPLETE" : "DEFEAT! BETTER LUCK NEXT TIME";
+            std::string rating = playerAlive ? "RATING: S++" : "RATING: F";
+            glRasterPos2i(640 - (rating.length() * 5), 320);
+            for (char c : rating) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+
+            // PLAY AGAIN BUTTON (Red with Play Icon)
+            glColor3f(0.8f, 0.1f, 0.1f);
+            glBegin(GL_QUADS);
+                glVertex2i(540, 200); glVertex2i(740, 200);
+                glVertex2i(740, 250); glVertex2i(540, 250);
+            glEnd();
+            glColor3f(1.0f, 1.0f, 1.0f);
+            glBegin(GL_TRIANGLES);
+                glVertex2i(550, 215); glVertex2i(550, 235); glVertex2i(565, 225);
+            glEnd();
+            std::string btnText = "PLAY AGAIN";
+            glRasterPos2i(580, 218);
+            for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+        } else {
+            msg = "ROUND " + std::to_string(round) + " COMPLETE";
+            // NEXT ROUND BUTTON (Green with Play Icon)
+            glColor3f(0.1f, 0.7f, 0.1f);
+            glBegin(GL_QUADS);
+                glVertex2i(540, 200); glVertex2i(740, 200);
+                glVertex2i(740, 250); glVertex2i(540, 250);
+            glEnd();
+            glColor3f(1.0f, 1.0f, 1.0f);
+            glBegin(GL_TRIANGLES);
+                glVertex2i(550, 215); glVertex2i(550, 235); glVertex2i(565, 225);
+            glEnd();
+            std::string btnText = "NEXT ROUND";
+            glRasterPos2i(580, 218);
+            for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+        }
+        
+        glRasterPos2i(640 - (msg.length() * 7), 400);
+        for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
         
         glPopMatrix();
         glMatrixMode(GL_PROJECTION);
         glPopMatrix();
         glMatrixMode(GL_MODELVIEW);
         glEnable(GL_TEXTURE_2D);
+    }
+
+    // Round Indicator (Top Center)
+    if (!gameOver) {
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, 1280, 0, 720, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        glColor3f(1.0f, 1.0f, 1.0f);
+        std::string rMsg = "ROUND " + std::to_string(round);
+        glRasterPos2i(640 - (rMsg.length() * 4), 680);
+        for (char c : rMsg) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
+        glPopMatrix();
+        glMatrixMode(GL_PROJECTION);
+        glPopMatrix();
+        glMatrixMode(GL_MODELVIEW);
     }
 
     // --- ATTACK BUTTONS (RIGHT SIDE) ---
@@ -231,16 +283,31 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy) {
     glEnable(GL_DEPTH_TEST);
 }
 
-bool HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player) {
+int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, bool gameOver, bool isRoundTransition) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+        // Play Again Button Hitbox
+        if (gameOver) {
+            if (x >= 540 && x <= 740 && (720 - y) >= 200 && (720 - y) <= 250) {
+                return 2; // Restart action
+            }
+        }
+
+        // Next Round Button Hitbox
+        if (isRoundTransition) {
+            if (x >= 540 && x <= 740 && (720 - y) >= 200 && (720 - y) <= 250) {
+                return 3; // Next Round action
+            }
+        }
+
         int hudY = 720 - y;
+        auto& combat = ecs.getComponent<CombatComponent>(player);
         if (x >= 1210 && x <= 1260) {
-            if (hudY >= 670 && hudY <= 695) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Kick;
-            else if (hudY >= 635 && hudY <= 660) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Punch;
-            else if (hudY >= 600 && hudY <= 625) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Knife;
-            else if (hudY >= 565 && hudY <= 590) ecs.getComponent<CombatComponent>(player).activeAttack = AttackType::Gun;
-            return true;
+            if (hudY >= 670 && hudY <= 695) combat.activeAttack = AttackType::Kick;
+            else if (hudY >= 635 && hudY <= 660) combat.activeAttack = AttackType::Punch;
+            else if (hudY >= 600 && hudY <= 625) combat.activeAttack = AttackType::Knife;
+            else if (hudY >= 565 && hudY <= 590) combat.activeAttack = AttackType::Gun;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }

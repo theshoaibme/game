@@ -1,3 +1,4 @@
+#define GL_SILENCE_DEPRECATION
 #include "AudioManager.h"
 
 #include <algorithm>
@@ -48,7 +49,7 @@ ALuint AudioManager::loadSound(const std::string& filename) {
     return buffer;
 }
 
-ALuint AudioManager::playSound(ALuint buffer, const glm::vec3& position, float volume, bool loop) {
+ALuint AudioManager::playSound(ALuint buffer, const math::Vec3& position, float volume, bool loop) {
     if (buffer == 0) {
         return 0;
     }
@@ -65,11 +66,11 @@ ALuint AudioManager::playSound(ALuint buffer, const glm::vec3& position, float v
     return source;
 }
 
-ALuint AudioManager::play3DSound(ALuint buffer, const glm::vec3& worldPosition) {
+ALuint AudioManager::play3DSound(ALuint buffer, const math::Vec3& worldPosition) {
     return playSound(buffer, worldPosition, 1.0f, false);
 }
 
-void AudioManager::updateListenerPosition(const glm::vec3& position, const glm::vec3& forward) {
+void AudioManager::updateListenerPosition(const math::Vec3& position, const math::Vec3& forward) {
     alListener3f(AL_POSITION, position.x, position.y, position.z);
 
     const float orient[6] = {

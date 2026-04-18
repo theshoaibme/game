@@ -22,6 +22,7 @@
 #include "StageRenderer.h"
 #include "BackgroundRenderer.h"
 #include "HUD.h"
+#include "AudioManager.h"
 
 #include <unordered_map>
 
@@ -62,9 +63,20 @@ private:
     Entity enemy_;
     std::vector<Entity> entities_;
     HUD hud_;
+    AudioManager audioManager_;
     std::unordered_map<int, bool> keyStates_;
     
     float gameTime_ = 0.0f;
+    int currentRound_ = 1;
+    const int maxRounds_ = 4;
+    bool isGameOver_ = false;
+    bool isRoundTransition_ = false;
+    float roundTimer_ = 0.0f;
+
+    void resetGame();
+    void nextRound();
+    void startNextRound();
+    void updateRoundSelection();
 };
 
 
