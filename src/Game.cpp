@@ -149,6 +149,14 @@ bool Game::init() {
     rm.loadTexture(("assets/textures/character/kick/enemy/frame_" + frame + "_fliped.png").c_str(), "enemy_kick_" + frame + "_fliped");
   }
 
+  // Load Run Textures (6 Frames for Hero + Flipped versions)
+  for (int i = 1; i <= 6; ++i) {
+      std::string frame = std::to_string(i);
+      // Hero
+      rm.loadTexture(("assets/textures/character/run/hero/frame_" + frame + "_fliped.png").c_str(), "hero_run_" + frame);
+      rm.loadTexture(("assets/textures/character/run/hero/frame_" + frame + ".png").c_str(), "hero_run_" + frame + "_fliped");
+  }
+
   entities_.push_back(player_);
   entities_.push_back(enemy_);
 
@@ -318,12 +326,9 @@ void Game::update(float dt) {
     float speed = 8.0f;
     if (keyStates_[1001]) speed = 15.0f; // Run speed
 
-    if (moveX != 0.0f) {
-      pTrans.position.x += moveX * speed * dt;
-      // Boundary check
-      if (pTrans.position.x > 24.0f) pTrans.position.x = 24.0f;
-      if (pTrans.position.x < -24.0f) pTrans.position.x = -24.0f;
+    pVel.velocity.x = moveX * speed;
 
+    if (moveX != 0.0f) {
       if (ecs_.hasComponent<DirectionComponent>(player_)) {
         ecs_.getComponent<DirectionComponent>(player_).direction =
             (moveX > 0) ? Direction::Right : Direction::Left;
@@ -365,13 +370,13 @@ void Game::update(float dt) {
             
             if (pCombat.activeAttack == AttackType::Kick) {
                 particleSystem_.spawnHitSpark(hitPos, math::Vec3(1.0f, 0.8f, 0.2f));
-                hud_.spawnCombatText(hitPos, "KICK!", math::Vec4(1, 0.5, 0, 1));
+                hud_.spawnCombatText(hitPos, "KICK", math::Vec4(1, 0.5, 0, 1));
             } else if (pCombat.activeAttack == AttackType::Punch) {
                 particleSystem_.spawnHitSpark(hitPos, math::Vec3(0.9f, 0.9f, 0.9f));
-                hud_.spawnCombatText(hitPos, "PUNCH!", math::Vec4(0.8, 0.8, 1, 1));
+                hud_.spawnCombatText(hitPos, "PUNCH", math::Vec4(0.8, 0.8, 1, 1));
             } else {
                 particleSystem_.spawnHitSpark(hitPos, math::Vec3(1, 0, 0));
-                hud_.spawnCombatText(hitPos, "HIT!", math::Vec4(1, 0, 0, 1));
+                hud_.spawnCombatText(hitPos, "HIT", math::Vec4(1, 0, 0, 1));
             }
 
             // Play hit sound (kick-sound) if it's a kick or any hit for now as requested

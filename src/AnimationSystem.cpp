@@ -62,6 +62,14 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
                 else if (vel.velocity.y < -5.0f) sprite.textureName = prefix + "_jump_3" + suffix;
                 else sprite.textureName = prefix + "_jump_2" + suffix;
                 handledByCombat = true; // Prevents idle from overriding
+            } else if (std::abs(vel.velocity.x) > 0.1f) {
+                // Running animation
+                if (!isEnemy) { // Hero has run frames
+                    float time = (float)glutGet(GLUT_ELAPSED_TIME) / 1000.0f;
+                    int frame = ((int)(time * 12.0f) % 6) + 1; // 12 FPS for smooth "real vive"
+                    sprite.textureName = prefix + "_run_" + std::to_string(frame) + suffix;
+                    handledByCombat = true;
+                }
             }
         }
 

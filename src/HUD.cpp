@@ -99,13 +99,17 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
             cursorX += 0.02f * scale;
             continue;
         }
-        
+
         math::Vec4 uv = uvCharA;
         if (c >= 'A' && c <= 'Z') {
             uv.x += (c - 'A') * 0.05f;
         } else if (c >= '0' && c <= '9') {
             uv.x += (c - '0') * 0.05f;
             uv.y += 0.1f;
+        } else {
+            // Unknown character — skip to avoid rendering garbage atlas tile
+            cursorX += 0.025f * scale;
+            continue;
         }
 
         float color[4] = {1.0f, 0.9f, 0.7f, 1.0f}; // Golden pixel text
@@ -115,6 +119,7 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
         cursorX += 0.025f * scale;
     }
 }
+
 
 void HUD::spawnCombatText(const math::Vec3& worldPos, const std::string& text, const math::Vec4& color) {
     combatTexts_.push_back({worldPos, text, color, 1.0f, 2.5f});

@@ -32,6 +32,8 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
     case AIState::Idle:
       if (distance < ai.detectionRange) {
         ai.state = AIState::Chase;
+      } else if (ecs.hasComponent<VelocityComponent>(entity)) {
+        ecs.getComponent<VelocityComponent>(entity).velocity.x = 0.0f;
       }
       break;
 
@@ -41,7 +43,9 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
         ai.stateTimer = 0.5f;
       } else {
         float moveDir = (diffX > 0) ? 1.0f : -1.0f;
-        trans.position.x += moveDir * 5.0f * dt;
+        if (ecs.hasComponent<VelocityComponent>(entity)) {
+            ecs.getComponent<VelocityComponent>(entity).velocity.x = moveDir * 5.0f;
+        }
 
         // Screen Boundary Clamping for Enemy
         if (trans.position.x > 24.0f)
@@ -87,7 +91,7 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
             float dir = (trans.position.x < targetTrans.position.x) ? 1.0f : -1.0f;
             ps.spawnBlood(hitPos, math::Vec3(dir * 2.0f, 1.0f, 0.0f));
             ps.spawnHitSpark(hitPos, math::Vec3(1, 0.4, 0.4));
-            hud.spawnCombatText(hitPos, "ENEMY HIT!", math::Vec4(1, 0, 0, 1));
+            hud.spawnCombatText(hitPos, "ENEMY HIT", math::Vec4(1, 0, 0, 1));
 
             if (health.currentHealth <= 0) {
               health.currentHealth = 0;
@@ -95,6 +99,9 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
             }
           }
         }
+      }
+      if (ecs.hasComponent<VelocityComponent>(entity)) {
+        ecs.getComponent<VelocityComponent>(entity).velocity.x = 0.0f;
       }
       ai.stateTimer -= dt;
       if (ai.stateTimer <= 0) {
@@ -104,6 +111,9 @@ void AISystem::update(float dt, ECSCoordinator &ecs,
       break;
 
     case AIState::Cooldown:
+      if (ecs.hasComponent<VelocityComponent>(entity)) {
+        ecs.getComponent<VelocityComponent>(entity).velocity.x = 0.0f;
+      }
       ai.stateTimer -= dt;
       if (ai.stateTimer <= 0) {
         ai.state = AIState::Chase;
