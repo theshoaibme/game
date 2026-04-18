@@ -182,19 +182,20 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
             glVertex2i(1280, 720); glVertex2i(0, 720);
         glEnd();
 
-        // Background Box (Centered)
+        // Background Box (Perfectly Centered: 1280x720 space)
+        // Box Width: 480 (400 to 880), Box Height: 350 (185 to 535)
         glColor3f(0.15f, 0.15f, 0.2f);
         glBegin(GL_QUADS);
-            glVertex2i(400, 150); glVertex2i(880, 150);
-            glVertex2i(880, 500); glVertex2i(400, 500);
+            glVertex2i(400, 185); glVertex2i(880, 185);
+            glVertex2i(880, 535); glVertex2i(400, 535);
         glEnd();
         
         // Border
         glColor3f(0.8f, 0.8f, 0.9f);
         glLineWidth(3.0f);
         glBegin(GL_LINE_LOOP);
-            glVertex2i(400, 150); glVertex2i(880, 150);
-            glVertex2i(880, 500); glVertex2i(400, 500);
+            glVertex2i(400, 185); glVertex2i(880, 185);
+            glVertex2i(880, 535); glVertex2i(400, 535);
         glEnd();
         glLineWidth(1.0f);
 
@@ -203,55 +204,62 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
         std::string msg = "";
         
         if (state == GameState::StartMenu) {
-            msg = "SHADOW STRIKE: LEGACY BATTLE";
+            std::string shadow = "SHADOW";
+            std::string strike = " STRIKE";
             
-            // START GAME BUTTON
+            // Centering calculation (Times Roman 24)
+            int totalWidth = (shadow.length() + strike.length()) * 16;
+            int startX = 640 - (totalWidth / 2);
+
+            // 1. Draw "SHADOW" in Blue (Y moved up to match centered box)
+            glColor3f(0.2f, 0.4f, 1.0f); 
+            glRasterPos2i(startX, 445);
+            for (char c : shadow) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
+            
+            // 2. Draw " STRIKE" in Red
+            glColor3f(1.0f, 0.2f, 0.2f); 
+            for (char c : strike) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
+
+            // START GAME BUTTON (Moved up to 235-295)
             glColor3f(0.1f, 0.6f, 0.8f);
             glBegin(GL_QUADS);
-                glVertex2i(540, 200); glVertex2i(740, 200);
-                glVertex2i(740, 260); glVertex2i(540, 260);
+                glVertex2i(540, 235); glVertex2i(740, 235);
+                glVertex2i(740, 295); glVertex2i(540, 295);
             glEnd();
+            
             glColor3f(1.0f, 1.0f, 1.0f);
             std::string btnText = "START GAME";
-            glRasterPos2i(580, 222);
+            glRasterPos2i(580, 257);
             for (char c : btnText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
-            
-            glRasterPos2i(640 - (msg.length() * 8), 410);
-            for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
-            
-            std::string sub = "PREPARE FOR ROUND 1";
-            glRasterPos2i(640 - (sub.length() * 5), 360);
-            for (char c : sub) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
-
         } else if (state == GameState::GameOver) {
             msg = playerAlive ? "VICTORY! ALL ROUNDS COMPLETE" : "DEFEAT! BETTER LUCK NEXT TIME";
             std::string rating = playerAlive ? "RATING: S++" : "RATING: F";
-            glRasterPos2i(640 - (rating.length() * 5), 320);
+            glRasterPos2i(640 - (rating.length() * 5), 355);
             for (char c : rating) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, c);
 
             // REPLAY BUTTON
             glColor3f(0.8f, 0.5f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(430, 200); glVertex2i(630, 200);
-                glVertex2i(630, 250); glVertex2i(430, 250);
+                glVertex2i(430, 235); glVertex2i(630, 235);
+                glVertex2i(630, 285); glVertex2i(430, 285);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
             std::string rText = "REPLAY";
-            glRasterPos2i(495, 218);
+            glRasterPos2i(495, 253);
             for (char c : rText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
 
             // PLAY AGAIN/RESTART BUTTON
             glColor3f(0.1f, 0.7f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(650, 200); glVertex2i(850, 200);
-                glVertex2i(850, 250); glVertex2i(650, 250);
+                glVertex2i(650, 235); glVertex2i(850, 235);
+                glVertex2i(850, 285); glVertex2i(650, 285);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
             std::string bText = "RESTART GAME";
-            glRasterPos2i(700, 218);
+            glRasterPos2i(700, 253);
             for (char c : bText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
 
-            glRasterPos2i(640 - (msg.length() * 7), 410);
+            glRasterPos2i(640 - (msg.length() * 7), 445);
             for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
 
         } else if (state == GameState::RoundOver) {
@@ -260,26 +268,26 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
             // REPLAY ROUND BUTTON
             glColor3f(0.8f, 0.5f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(430, 200); glVertex2i(630, 200);
-                glVertex2i(630, 250); glVertex2i(430, 250);
+                glVertex2i(430, 235); glVertex2i(630, 235);
+                glVertex2i(630, 285); glVertex2i(430, 285);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
             std::string replayText = "REPLAY ROUND";
-            glRasterPos2i(470, 218);
+            glRasterPos2i(470, 253);
             for (char c : replayText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
 
             // NEXT ROUND BUTTON
             glColor3f(0.1f, 0.7f, 0.1f);
             glBegin(GL_QUADS);
-                glVertex2i(650, 200); glVertex2i(850, 200);
-                glVertex2i(850, 250); glVertex2i(650, 250);
+                glVertex2i(650, 235); glVertex2i(850, 235);
+                glVertex2i(850, 285); glVertex2i(650, 285);
             glEnd();
             glColor3f(1.0f, 1.0f, 1.0f);
             std::string nextText = "NEXT ROUND";
-            glRasterPos2i(690, 218);
+            glRasterPos2i(690, 253);
             for (char c : nextText) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
 
-            glRasterPos2i(640 - (msg.length() * 7), 410);
+            glRasterPos2i(640 - (msg.length() * 7), 445);
             for (char c : msg) glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, c);
         }
         
@@ -387,28 +395,47 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
 
 int HUD::handleMouse(int button, int state, int x, int y, int windowWidth, int windowHeight, ECSCoordinator& ecs, Entity player, GameState gameState) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-        // Scale mouse coords to 1280x720 HUD space
-        float scaledX = (float)x * (1280.0f / (float)windowWidth);
-        float scaledY = (float)y * (720.0f / (float)windowHeight);
+        // 1. Calculate Viewport Transform (matches main.cpp reshape)
+        float targetAspect = 16.0f / 9.0f;
+        float currentAspect = (float)windowWidth / (float)windowHeight;
+        float viewW, viewH, viewX, viewY;
+        
+        if (currentAspect > targetAspect) {
+            viewH = (float)windowHeight;
+            viewW = viewH * targetAspect;
+            viewX = ((float)windowWidth - viewW) / 2.0f;
+            viewY = 0.0f;
+        } else {
+            viewW = (float)windowWidth;
+            viewH = viewW / targetAspect;
+            viewX = 0.0f;
+            viewY = ((float)windowHeight - viewH) / 2.0f;
+        }
+
+        // 2. Transform mouse coordinates to 16:9 HUD space (1280x720)
+        float relativeX = (float)x - viewX;
+        float relativeY = (float)y - viewY;
+        
+        float scaledX = relativeX * (1280.0f / viewW);
+        float scaledY = relativeY * (720.0f / viewH);
+        
         int hudY = 720 - (int)scaledY;
         int hudX = (int)scaledX;
 
         // Start Menu Button
         if (gameState == GameState::StartMenu) {
-            if (hudX >= 540 && hudX <= 740 && hudY >= 200 && hudY <= 260) {
+            if (hudX >= 540 && hudX <= 740 && hudY >= 235 && hudY <= 295) {
                 return 5; // Start action
             }
             return 0;
         }
 
-        // Unified Button Hitboxes (430-630 and 650-850)
+        // Unified Button Hitboxes (Adjusted to new Y: 235-285)
         if (gameState == GameState::GameOver || gameState == GameState::RoundOver) {
-            // Left Button: Replay Round (action 4)
-            if (hudX >= 430 && hudX <= 630 && hudY >= 200 && hudY <= 250) {
+            if (hudX >= 430 && hudX <= 630 && hudY >= 235 && hudY <= 285) {
                 return 4; 
             }
-            // Right Button: Next Round / Restart Game (action 3 / 2)
-            if (hudX >= 650 && hudX <= 850 && hudY >= 200 && hudY <= 250) {
+            if (hudX >= 650 && hudX <= 850 && hudY >= 235 && hudY <= 285) {
                 return (gameState == GameState::GameOver) ? 2 : 3;
             }
         }
