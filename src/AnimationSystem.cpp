@@ -22,6 +22,16 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
         bool isEnemy = ecs.hasComponent<AIComponent>(entity);
         std::string prefix = isEnemy ? "enemy" : "hero";
 
+        // Determine suffix based on direction and character type
+        std::string suffix = "";
+        if (isEnemy) {
+            // Enemy original assets face Right, so flip for Left
+            suffix = (dir == Direction::Left) ? "_fliped" : "";
+        } else {
+            // Hero original assets face Left, so flip for Right
+            suffix = (dir == Direction::Right) ? "_fliped" : "";
+        }
+
         // 1. Handle Combat Animation (Kick, etc.)
         bool handledByCombat = false;
         if (ecs.hasComponent<CombatComponent>(entity)) {
@@ -33,9 +43,6 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
                     float progress = 1.0f - (combat.attackTimer / combat.attackDuration);
                     // 5 frames of kick animation
                     int frame = std::min(5, (int)(progress * 5.0f) + 1);
-                    
-                    // Swapped logic: use _fliped for Right, original for Left
-                    std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
                     sprite.textureName = prefix + "_kick_" + std::to_string(frame) + suffix;
                     handledByCombat = true;
                 }
@@ -51,7 +58,6 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
         if (!handledByCombat && ecs.hasComponent<VelocityComponent>(entity)) {
             auto& vel = ecs.getComponent<VelocityComponent>(entity);
             if (!vel.isGrounded) {
-                std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
                 if (vel.velocity.y > 5.0f) sprite.textureName = prefix + "_jump_1" + suffix;
                 else if (vel.velocity.y < -5.0f) sprite.textureName = prefix + "_jump_3" + suffix;
                 else sprite.textureName = prefix + "_jump_2" + suffix;
@@ -61,7 +67,6 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
 
         // 3. Handle Idle/Root state if not attacking/jumping
         if (!handledByCombat) {
-            std::string suffix = (dir == Direction::Right) ? "_fliped" : "";
             sprite.textureName = prefix + "_root" + suffix;
         }
 
