@@ -40,7 +40,7 @@ public:
     
     // New unified render and interaction logic
     void render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state);
-    int handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, GameState gameState);
+    int handleMouse(int button, int state, int x, int y, int windowWidth, int windowHeight, ECSCoordinator& ecs, Entity player, GameState gameState);
 
 private:
     void drawPanel(SpriteBatcher& batcher, float x, float y, float w, float h);

@@ -345,13 +345,17 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
     glEnable(GL_DEPTH_TEST);
 }
 
-int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, Entity player, GameState gameState) {
+int HUD::handleMouse(int button, int state, int x, int y, int windowWidth, int windowHeight, ECSCoordinator& ecs, Entity player, GameState gameState) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-        int hudY = 720 - y;
+        // Scale mouse coords to 1280x720 HUD space
+        float scaledX = (float)x * (1280.0f / (float)windowWidth);
+        float scaledY = (float)y * (720.0f / (float)windowHeight);
+        int hudY = 720 - (int)scaledY;
+        int hudX = (int)scaledX;
 
         // Start Menu Button
         if (gameState == GameState::StartMenu) {
-            if (x >= 540 && x <= 740 && hudY >= 200 && hudY <= 260) {
+            if (hudX >= 540 && hudX <= 740 && hudY >= 200 && hudY <= 260) {
                 return 5; // Start action
             }
             return 0;
@@ -360,17 +364,17 @@ int HUD::handleMouse(int button, int state, int x, int y, ECSCoordinator& ecs, E
         // Unified Button Hitboxes (430-630 and 650-850)
         if (gameState == GameState::GameOver || gameState == GameState::RoundOver) {
             // Left Button: Replay Round (action 4)
-            if (x >= 430 && x <= 630 && hudY >= 200 && hudY <= 250) {
+            if (hudX >= 430 && hudX <= 630 && hudY >= 200 && hudY <= 250) {
                 return 4; 
             }
             // Right Button: Next Round / Restart Game (action 3 / 2)
-            if (x >= 650 && x <= 850 && hudY >= 200 && hudY <= 250) {
+            if (hudX >= 650 && hudX <= 850 && hudY >= 200 && hudY <= 250) {
                 return (gameState == GameState::GameOver) ? 2 : 3;
             }
         }
 
         auto& combat = ecs.getComponent<CombatComponent>(player);
-        if (x >= 1210 && x <= 1260) {
+        if (hudX >= 1210 && hudX <= 1260) {
             if (hudY >= 670 && hudY <= 695) combat.activeAttack = AttackType::Kick;
             else if (hudY >= 635 && hudY <= 660) combat.activeAttack = AttackType::Punch;
             else if (hudY >= 600 && hudY <= 625) combat.activeAttack = AttackType::Knife;

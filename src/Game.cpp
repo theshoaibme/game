@@ -527,7 +527,9 @@ void Game::handleSpecialInput(int key, int action) {
 }
 
 void Game::handleMouse(int button, int state, int x, int y) {
-  int action = hud_.handleMouse(button, state, x, y, ecs_, player_, state_);
+  int windowWidth = glutGet(GLUT_WINDOW_WIDTH);
+  int windowHeight = glutGet(GLUT_WINDOW_HEIGHT);
+  int action = hud_.handleMouse(button, state, x, y, windowWidth, windowHeight, ecs_, player_, state_);
   if (action == 2) {
       resetGame();
   } else if (action == 3) {
