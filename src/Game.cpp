@@ -165,13 +165,15 @@ void Game::resetGame() {
     gameTime_ = 0.0f;
     
     auto& pHealth = ecs_.getComponent<HealthComponent>(player_);
-    pHealth.currentHealth = pHealth.maxHealth;
+    pHealth.maxHealth = 300.0f;
+    pHealth.currentHealth = 300.0f;
     pHealth.isAlive = true;
     auto& pTrans = ecs_.getComponent<TransformComponent>(player_);
     pTrans.position = math::Vec3(15.0f, -10.0f, 0.0f);
     
     auto& eHealth = ecs_.getComponent<HealthComponent>(enemy_);
-    eHealth.currentHealth = eHealth.maxHealth;
+    eHealth.maxHealth = 300.0f;
+    eHealth.currentHealth = 300.0f;
     eHealth.isAlive = true;
     auto& eTrans = ecs_.getComponent<TransformComponent>(enemy_);
     eTrans.position = math::Vec3(-15.0f, -10.0f, 0.0f);
@@ -419,17 +421,23 @@ void Game::renderWorld() {
       if (!health.isAlive) continue;
 
       float healthPercent = health.currentHealth / health.maxHealth;
-      float barWidth = 2.5f; // Reduced width
+      float barWidth = 3.0f; // Slightly wider
+      float barHeight = 0.4f;
 
       // Bar position: above head
       math::Vec3 barPos = trans.position;
       barPos.y += trans.scale.y * 0.55f;
       barPos.z += 0.1f; // Slightly in front
 
-      // Background (Dark)
-      float dark[4] = {0.1f, 0.1f, 0.1f, 0.8f};
+      // Background (Black Border/Back)
+      float black[4] = {0.0f, 0.0f, 0.0f, 1.0f};
       float fullUV[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth, 0.4f), 0.0f, dark,
+      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth + 0.1f, barHeight + 0.1f), 0.0f, black,
+                           fullUV, false);
+
+      // Inner Background (Dark Red/Gray)
+      float dark[4] = {0.2f, 0.1f, 0.1f, 1.0f};
+      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth, barHeight), 0.0f, dark,
                            fullUV, false);
 
       // Foreground (Green to Red Gradient)
@@ -440,13 +448,46 @@ void Game::renderWorld() {
       math::Vec3 fgPos = barPos;
       fgPos.x -= (1.0f - healthPercent) * (barWidth * 0.5f); // Shift to keep left-aligned
       fgPos.z += 0.01f; // In front of background
-      spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, 0.4f),
+      spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, barHeight),
                            0.0f, fgColor, fullUV, false);
       }
     }
   }
   spriteRenderer_.setMode(0); // Back to texture mode
   spriteRenderer_.end();
+
+  // 3. Health Percentages (2D Overlay)
+  if (!isGameOver_ && !isRoundTransition_) {
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, 1280, 0, 720, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    
+    glColor3f(1.0f, 1.0f, 1.0f);
+    for (Entity i = 0; i < MAX_ENTITIES; ++i) {
+        if (ecs_.hasComponent<TransformComponent>(i) && ecs_.hasComponent<HealthComponent>(i)) {
+            auto &health = ecs_.getComponent<HealthComponent>(i);
+            if (!health.isAlive) continue;
+            
+            // Convert world to screen roughly (fixed camera center)
+            auto &trans = ecs_.getComponent<TransformComponent>(i);
+            float screenX = 640.0f + (trans.position.x * 16.5f); // Approximation for 1280 width
+            float screenY = 360.0f + (trans.position.y * 16.5f) + (trans.scale.y * 11.0f);
+            
+            std::string hStr = std::to_string((int)health.currentHealth) + " / " + std::to_string((int)health.maxHealth);
+            glRasterPos2f(screenX - (hStr.length() * 4), screenY);
+            for (char c : hStr) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
+        }
+    }
+    
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+  }
 
   glEnable(GL_DEPTH_TEST);
   
