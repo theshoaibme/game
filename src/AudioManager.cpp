@@ -117,6 +117,7 @@ bool AudioManager::loadWavFile(const std::string& filename, WavData& outData) {
     char riff[4] = {};
     file.read(riff, 4);
     if (std::string(riff, 4) != "RIFF") {
+        std::cerr << "WAV Error: Not a RIFF file (" << std::string(riff, 4) << ")" << std::endl;
         return false;
     }
 
@@ -125,6 +126,7 @@ bool AudioManager::loadWavFile(const std::string& filename, WavData& outData) {
     char wave[4] = {};
     file.read(wave, 4);
     if (std::string(wave, 4) != "WAVE") {
+        std::cerr << "WAV Error: Not a WAVE file (" << std::string(wave, 4) << ")" << std::endl;
         return false;
     }
 
@@ -143,33 +145,59 @@ bool AudioManager::loadWavFile(const std::string& filename, WavData& outData) {
 
         const uint32_t chunkSize = readLE<uint32_t>(file);
         const std::string id(chunkId, 4);
+        const auto chunkDataStart = file.tellg();
 
         if (id == "fmt ") {
-            const uint16_t audioFormat = readLE<uint16_t>(file);
+            uint16_t audioFormat = readLE<uint16_t>(file);
             channels = readLE<uint16_t>(file);
             sampleRate = readLE<uint32_t>(file);
             (void)readLE<uint32_t>(file);
             (void)readLE<uint16_t>(file);
             bitsPerSample = readLE<uint16_t>(file);
 
-            if (chunkSize > 16) {
-                file.seekg(chunkSize - 16, std::ios::cur);
+            if (audioFormat == 65534) { // WAVE_FORMAT_EXTENSIBLE
+                if (chunkSize >= 40) {
+                    uint16_t cbSize = readLE<uint16_t>(file);
+                    if (cbSize >= 22) {
+                        (void)readLE<uint16_t>(file); // wValidBitsPerSample
+                        (void)readLE<uint32_t>(file); // dwChannelMask
+                        audioFormat = readLE<uint16_t>(file); // Actual sub-format
+                    }
+                }
             }
 
             if (audioFormat != 1) {
+                std::cerr << "WAV Error: Not a PCM file (format: " << audioFormat << ")" << std::endl;
                 return false;
             }
             foundFmt = true;
         } else if (id == "data") {
-            outData.samples.resize(chunkSize);
-            file.read(outData.samples.data(), chunkSize);
+            if (bitsPerSample == 24) {
+                // Convert 24-bit to 16-bit
+                const size_t numSamples = chunkSize / 3;
+                outData.samples.resize(numSamples * 2);
+                for (size_t i = 0; i < numSamples; ++i) {
+                    char b[3];
+                    file.read(b, 3);
+                    // b[0] is LSB, b[1] is Mid, b[2] is MSB
+                    // We take Mid and MSB for 16-bit
+                    outData.samples[i * 2 + 0] = b[1];
+                    outData.samples[i * 2 + 1] = b[2];
+                }
+                bitsPerSample = 16; // Now it's 16-bit
+            } else {
+                outData.samples.resize(chunkSize);
+                file.read(outData.samples.data(), chunkSize);
+            }
             foundData = true;
-        } else {
-            file.seekg(chunkSize, std::ios::cur);
         }
+
+        // Always skip to the end of the chunk
+        file.seekg(chunkDataStart + static_cast<std::streamoff>(chunkSize), std::ios::beg);
     }
 
     if (!foundFmt || !foundData) {
+        std::cerr << "WAV Error: Missing fmt (" << foundFmt << ") or data (" << foundData << ") chunk" << std::endl;
         return false;
     }
 
@@ -182,6 +210,7 @@ bool AudioManager::loadWavFile(const std::string& filename, WavData& outData) {
     } else if (channels == 2 && bitsPerSample == 16) {
         outData.format = AL_FORMAT_STEREO16;
     } else {
+        std::cerr << "WAV Error: Unsupported format. Channels: " << channels << ", Bits: " << bitsPerSample << std::endl;
         return false;
     }
 

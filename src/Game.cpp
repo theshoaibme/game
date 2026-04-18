@@ -34,6 +34,10 @@ bool Game::init() {
   ALuint bgMusic = audioManager_.loadSound("music/themes_music.wav");
   audioManager_.playSound(bgMusic, math::Vec3(0, 0, 0), 0.5f, true);
 
+  sfxKickHit_ = audioManager_.loadSound("music/kick-sound.wav");
+  sfxKickAttempt_ = audioManager_.loadSound("music/hummmh.wav");
+  sfxEnemyKickAttempt_ = audioManager_.loadSound("music/huaaaah.wav");
+
   ResourceManager &rm = ResourceManager::getInstance();
   rm.loadTexture("assets/textures/background/background_1.png", "background_1");
   rm.loadTexture("assets/textures/background/background_2.png", "background_2");
@@ -81,6 +85,8 @@ bool Game::init() {
   ecs_.addComponent(player_, playerVel);
 
   HealthComponent playerHealth;
+  playerHealth.maxHealth = 300.0f;
+  playerHealth.currentHealth = 300.0f;
   ecs_.addComponent(player_, playerHealth);
 
   enemy_ = ecs_.createEntity();
@@ -115,6 +121,8 @@ bool Game::init() {
   ecs_.addComponent(enemy_, enemyVel);
 
   HealthComponent enemyHealth;
+  enemyHealth.maxHealth = 300.0f;
+  enemyHealth.currentHealth = 300.0f;
   ecs_.addComponent(enemy_, enemyHealth);
 
   // Load Jump Textures (3 Frames each)
@@ -184,11 +192,13 @@ void Game::startNextRound() {
     isRoundTransition_ = false;
     
     auto& pHealth = ecs_.getComponent<HealthComponent>(player_);
-    pHealth.currentHealth = pHealth.maxHealth;
+    pHealth.maxHealth = 300.0f;
+    pHealth.currentHealth = 300.0f;
     pHealth.isAlive = true;
     
     auto& eHealth = ecs_.getComponent<HealthComponent>(enemy_);
-    eHealth.currentHealth = eHealth.maxHealth;
+    eHealth.maxHealth = 300.0f;
+    eHealth.currentHealth = 300.0f;
     eHealth.isAlive = true;
 
     updateRoundSelection();
@@ -273,7 +283,7 @@ void Game::update(float dt) {
   orientSystem_.update(ecs_, entities_);
 
   if (!isGameOver_ && !isRoundTransition_) {
-      aiSystem_.update(dt, ecs_, entities_, player_);
+      aiSystem_.update(dt, ecs_, entities_, player_, audioManager_, sfxKickHit_, sfxEnemyKickAttempt_);
   }
 
   // --- REAL-LIFE PLAYER CONTROLS ---
@@ -317,6 +327,9 @@ void Game::update(float dt) {
         pCombat.isAttacking = true;
         pCombat.attackTimer = pCombat.attackDuration; // Set to duration for countdown
 
+        // Play attempt sound (hummmh)
+        audioManager_.playSound(sfxKickAttempt_, pTrans.position, 1.0f, false);
+
         // Damage calculation (One button for all attacks)
         if (ecs_.hasComponent<TransformComponent>(enemy_) && 
             ecs_.hasComponent<HealthComponent>(enemy_)) {
@@ -326,6 +339,10 @@ void Game::update(float dt) {
           float dist = std::abs(pTrans.position.x - eTrans.position.x);
           if (dist < 4.5f && eHealth.isAlive) {
             eHealth.currentHealth -= 15.0f;
+            
+            // Play hit sound (kick-sound) if it's a kick or any hit for now as requested
+            audioManager_.playSound(sfxKickHit_, eTrans.position, 1.0f, false);
+
             if (eHealth.currentHealth <= 0) {
               eHealth.currentHealth = 0;
               eHealth.isAlive = false;
@@ -391,7 +408,7 @@ void Game::renderWorld() {
   }
 
   // 2. Health Bars
-  spriteRenderer_.setMode(1); // Flat color mode
+  spriteRenderer_.setMode(4); // Solid Color Mode
   if (!isGameOver_ && !isRoundTransition_) {
     for (Entity i = 0; i < MAX_ENTITIES; ++i) {
       if (ecs_.hasComponent<TransformComponent>(i) &&
@@ -412,7 +429,7 @@ void Game::renderWorld() {
       // Background (Dark)
       float dark[4] = {0.1f, 0.1f, 0.1f, 0.8f};
       float fullUV[4] = {0.0f, 0.0f, 1.0f, 1.0f};
-      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth, 0.3f), 0.0f, dark,
+      spriteRenderer_.draw(0, barPos, math::Vec2(barWidth, 0.4f), 0.0f, dark,
                            fullUV, false);
 
       // Foreground (Green to Red Gradient)
@@ -422,7 +439,8 @@ void Game::renderWorld() {
       
       math::Vec3 fgPos = barPos;
       fgPos.x -= (1.0f - healthPercent) * (barWidth * 0.5f); // Shift to keep left-aligned
-      spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, 0.3f),
+      fgPos.z += 0.01f; // In front of background
+      spriteRenderer_.draw(0, fgPos, math::Vec2(barWidth * healthPercent, 0.4f),
                            0.0f, fgColor, fullUV, false);
       }
     }

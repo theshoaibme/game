@@ -72,6 +72,10 @@ private:
     bool isGameOver_ = false;
     bool isRoundTransition_ = false;
     float roundTimer_ = 0.0f;
+    
+    ALuint sfxKickHit_ = 0;
+    ALuint sfxKickAttempt_ = 0;
+    ALuint sfxEnemyKickAttempt_ = 0;
 
     void resetGame();
     void nextRound();

@@ -1,7 +1,8 @@
 #include "../include/AISystem.h"
 #include <cmath>
 
-void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& entities, Entity targetEntity) {
+void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& entities, Entity targetEntity, 
+                      AudioManager& audio, uint32_t sfxHit, uint32_t sfxAttempt) {
     if (!ecs.hasComponent<TransformComponent>(targetEntity)) return;
     auto& targetTrans = ecs.getComponent<TransformComponent>(targetEntity);
 
@@ -53,10 +54,17 @@ void AISystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& 
                         combat.isAttacking = true;
                         combat.attackTimer = combat.attackDuration;
 
+                        // Play attempt sound (hummmh)
+                        audio.playSound(sfxAttempt, trans.position, 1.0f, false);
+
                         // Deal damage to Hero
                         if (distance <= ai.attackRange + 1.0f && ecs.hasComponent<HealthComponent>(targetEntity)) {
                             auto& health = ecs.getComponent<HealthComponent>(targetEntity);
                             health.currentHealth -= 10.0f;
+
+                            // Play hit sound (kick-sound)
+                            audio.playSound(sfxHit, targetTrans.position, 1.0f, false);
+
                             if (health.currentHealth <= 0) {
                                 health.currentHealth = 0;
                                 health.isAlive = false;
