@@ -100,3 +100,9 @@ make -j
 - `/assets`: Textures and sprites
 - `/music`: Sound effects and background tracks
 - `/shaders`: GLSL vertex and fragment shaders
+
+
+
+
+# //To run the human jusst:
+g++ human.cpp -o human -lGL -lGLU -lglut -lm && ./human
