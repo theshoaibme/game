@@ -1,9 +1,18 @@
+/**
+ * @file MapManager.cpp
+ * @brief Implementation of the MapManager for tile-based rendering.
+ */
+
 #include "MapManager.h"
 
+/** @brief Initializes the manager with a tileset texture. */
 void MapManager::init(GLuint tileset) {
     tileset_ = tileset;
 }
 
+/**
+ * @brief Renders the map floor using repeated tiles.
+ */
 void MapManager::draw(SpriteBatcher& batcher) {
     // Render a long floor made of tiles
     float tileSize = 1.0f;

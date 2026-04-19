@@ -1,3 +1,8 @@
+/**
+ * @file Game.cpp
+ * @brief Main game loop and engine logic implementation.
+ */
+
 #define GL_SILENCE_DEPRECATION
 #include "Game.h"
 #include <iostream>
@@ -17,9 +22,20 @@
 namespace {
 }
 
+/** @brief Constructor. Initializes the default camera position. */
 Game::Game() : camera_(math::Vec3(0.0f, 0.5f, 34.0f)) {}
+
+/** @brief Destructor. */
 Game::~Game() {}
 
+/**
+ * @brief Initializes all game systems, resources, and entities.
+ * 
+ * Loads textures, shaders, audio, and sets up the initial ECS state for
+ * the player and enemy.
+ * 
+ * @return true if initialization succeeded.
+ */
 bool Game::init() {
   std::cout << "[GAME] Initializing High-Fidelity Engine..." << std::endl;
   
@@ -164,6 +180,9 @@ bool Game::init() {
   return true;
 }
 
+/**
+ * @brief Resets the game to its initial state.
+ */
 void Game::resetGame() {
     currentRound_ = 1;
     state_ = GameState::StartMenu;
@@ -186,6 +205,9 @@ void Game::resetGame() {
     updateRoundSelection();
 }
 
+/**
+ * @brief Logic for transitioning to the next round or game over state.
+ */
 void Game::nextRound() {
     if (currentRound_ >= maxRounds_) {
         state_ = GameState::GameOver;
@@ -194,11 +216,17 @@ void Game::nextRound() {
     }
 }
 
+/**
+ * @brief Advances the round counter and resets entity positions.
+ */
 void Game::startNextRound() {
     currentRound_++;
     replayRound();
 }
 
+/**
+ * @brief Resets the current round without advancing the round counter.
+ */
 void Game::replayRound() {
     state_ = GameState::Playing;
     
@@ -222,6 +250,9 @@ void Game::replayRound() {
     updateRoundSelection();
 }
 
+/**
+ * @brief Automatically selects the player's active attack type based on the current round.
+ */
 void Game::updateRoundSelection() {
     if (ecs_.hasComponent<CombatComponent>(player_)) {
         auto& pCombat = ecs_.getComponent<CombatComponent>(player_);
@@ -232,6 +263,11 @@ void Game::updateRoundSelection() {
     }
 }
 
+/**
+ * @brief Core update loop for game logic, physics, and input handling.
+ * 
+ * @param dt Delta time since the last frame.
+ */
 void Game::update(float dt) {
   gameTime_ += dt;
 
@@ -399,6 +435,9 @@ void Game::update(float dt) {
   }
 }
 
+/**
+ * @brief Top-level render call. Clears buffers and delegates to renderWorld.
+ */
 void Game::render() {
   glClear(GL_COLOR_BUFFER_BIT |
           GL_DEPTH_BUFFER_BIT); // Clear depth buffer for Z-index
@@ -411,6 +450,9 @@ void Game::render() {
   renderWorld();
 }
 
+/**
+ * @brief Renders the game world, including backgrounds, entities, health bars, and particles.
+ */
 void Game::renderWorld() {
   mainShader_->use();
 
@@ -510,10 +552,12 @@ void Game::renderWorld() {
   spriteRenderer_.end();
 }
 
+/** @brief Delegates rendering to the HUD system. */
 void Game::renderHUD() {
   hud_.render(ecs_, player_, enemy_, currentRound_, state_);
 }
 
+/** @brief Handles standard keyboard input events. */
 void Game::handleInput(int key, int action) {
   keyStates_[key] = (action == 1);
   
@@ -522,6 +566,7 @@ void Game::handleInput(int key, int action) {
   keyStates_[1001] = (mods & GLUT_ACTIVE_SHIFT);
 }
 
+/** @brief Handles special keyboard input (arrow keys, etc.). */
 void Game::handleSpecialInput(int key, int action) {
   keyStates_[key + 1000] = (action == 1);
   
@@ -530,6 +575,7 @@ void Game::handleSpecialInput(int key, int action) {
   keyStates_[1001] = (mods & GLUT_ACTIVE_SHIFT);
 }
 
+/** @brief Handles mouse click events and translates them to HUD button actions. */
 void Game::handleMouse(int button, int state, int x, int y) {
   int windowWidth = glutGet(GLUT_WINDOW_WIDTH);
   int windowHeight = glutGet(GLUT_WINDOW_HEIGHT);
@@ -545,6 +591,7 @@ void Game::handleMouse(int button, int state, int x, int y) {
   }
 }
 
+/** @brief Shuts down all game systems and releases resources. */
 void Game::shutdown() { 
   audioManager_.shutdown();
   ResourceManager::getInstance().clear(); 

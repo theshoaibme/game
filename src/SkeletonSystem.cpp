@@ -1,6 +1,17 @@
+/**
+ * @file SkeletonSystem.cpp
+ * @brief Implementation of the skeletal animation and bone hierarchy system.
+ */
+
 #include "../include/SkeletonSystem.h"
 #include <iostream>
 
+/**
+ * @brief Updates bone matrices based on hierarchy and local rotations.
+ * 
+ * @param ecs Reference to the ECS coordinator.
+ * @param entity The entity possessing the skeleton.
+ */
 void SkeletonSystem::update(ECSCoordinator& ecs, Entity entity) {
     if (!ecs.hasComponent<SkeletonComponent>(entity)) return;
     
@@ -37,6 +48,7 @@ void SkeletonSystem::update(ECSCoordinator& ecs, Entity entity) {
     }
 }
 
+/** @brief Configures a default humanoid bone structure for an entity. */
 void SkeletonSystem::setupHumanoid(SkeletonComponent& skel) {
     skel.bones.clear();
     

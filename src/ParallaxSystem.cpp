@@ -1,3 +1,8 @@
+/**
+ * @file ParallaxSystem.cpp
+ * @brief Implementation of multi-layered parallax background rendering.
+ */
+
 #include "ParallaxSystem.h"
 #ifdef __APPLE__
 #include <GLUT/glut.h>
@@ -5,15 +10,23 @@
 #include <GL/glut.h>
 #endif
 
+/** @brief Initializes the parallax system with far and near texture handles. */
 void ParallaxSystem::init(GLuint farTexture, GLuint nearTexture) {
     farTex_ = farTexture;
     nearTex_ = nearTexture;
 }
 
+/** @brief Sets the primary static background texture. */
 void ParallaxSystem::initBackground(GLuint bgTexture) {
     bgTex_ = bgTexture;
 }
 
+/**
+ * @brief Renders the parallax layers based on camera position.
+ * 
+ * @param batcher Reference to the sprite batcher.
+ * @param camPos Current camera position.
+ */
 void ParallaxSystem::draw(SpriteBatcher& batcher, const math::Vec3& camPos) {
     float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     float fullUV[4] = {0.0f, 0.0f, 1.0f, 1.0f};

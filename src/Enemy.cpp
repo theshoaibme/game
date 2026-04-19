@@ -1,3 +1,8 @@
+/**
+ * @file Enemy.cpp
+ * @brief Implementation of the Enemy class and its behavior manager.
+ */
+
 #include "Enemy.h"
 
 #include <algorithm>
@@ -5,10 +10,17 @@
 
 #include "Combat.h"
 
+/** @brief Default constructor. */
 Enemy::Enemy() = default;
 
+/** @brief Constructor with spawn position. */
 Enemy::Enemy(const math::Vec3& spawnPos) : position_(spawnPos) {}
 
+/**
+ * @brief Main update loop for an enemy.
+ * 
+ * Determines state (Idle, Chase, Attack, Escape, Dead) and performs movement.
+ */
 void Enemy::update(float dt, const math::Vec3& playerPos) {
     if (currentState_ == EnemyState::DEAD) return;
 
@@ -56,6 +68,7 @@ void Enemy::update(float dt, const math::Vec3& playerPos) {
     }
 }
 
+/** @brief Inflicts damage on the enemy. */
 void Enemy::takeDamage(float amount) {
     if (currentState_ == EnemyState::DEAD || amount <= 0.0f) return;
     hp_ -= amount;
@@ -65,11 +78,13 @@ void Enemy::takeDamage(float amount) {
     }
 }
 
+/** @brief [Placeholder] Renders the enemy model. */
 void Enemy::render() const {
     if (currentState_ == EnemyState::DEAD) return;
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
+/** @brief Spawns a new wave of enemies in a circle around a center point. */
 void EnemyManager::spawnWave(int count, const math::Vec3& arenaCenter) {
     enemies_.clear();
     enemies_.reserve(static_cast<size_t>(count));
@@ -81,10 +96,12 @@ void EnemyManager::spawnWave(int count, const math::Vec3& arenaCenter) {
     }
 }
 
+/** @brief Updates all active enemies in the collection. */
 void EnemyManager::updateAll(float dt, const math::Vec3& playerPos) {
     for (Enemy& enemy : enemies_) enemy.update(dt, playerPos);
 }
 
+/** @brief Checks collisions between missiles and enemies, and prunes dead ones. */
 void EnemyManager::checkAllCollisions(std::vector<Missile>& missiles) {
     for (Missile& missile : missiles) {
         if (!missile.active) continue;

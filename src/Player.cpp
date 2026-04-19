@@ -1,3 +1,8 @@
+/**
+ * @file Player.cpp
+ * @brief Implementation of the legacy Player class.
+ */
+
 #include "Player.h"
 
 #include <algorithm>
@@ -8,8 +13,15 @@
 #include <GL/glut.h>
 #endif
 
+/** @brief Default constructor. */
 Player::Player() = default;
 
+/**
+ * @brief Updates player physics and input handling.
+ * 
+ * @param dt Delta time.
+ * @param keyState Pointer to the keyboard state array.
+ */
 void Player::update(float dt, const bool* keyState) {
     applyMovement(dt, keyState);
     applyJump(keyState);
@@ -26,16 +38,19 @@ void Player::update(float dt, const bool* keyState) {
     }
 }
 
+/** @brief Reduces player health. */
 void Player::takeDamage(float amount) {
     if (amount <= 0.0f) return;
     hp_ = std::max(0.0f, hp_ - amount);
 }
 
+/** @brief Restores player health. */
 void Player::heal(float amount) {
     if (amount <= 0.0f) return;
     hp_ = std::min(maxHP_, hp_ + amount);
 }
 
+/** @brief Processes movement keys and updates horizontal velocity. */
 void Player::applyMovement(float dt, const bool* keyState) {
     (void)dt;
     math::Vec3 move(0.0f, 0.0f, 0.0f);
@@ -54,6 +69,7 @@ void Player::applyMovement(float dt, const bool* keyState) {
     velocity_.z = move.z * speed_;
 }
 
+/** @brief Checks for jump input and applies upward force if grounded. */
 void Player::applyJump(const bool* keyState) {
     if ((keyState[' '] || keyState[GLUT_KEY_UP + 1000]) && onGround_) {
         velocity_.y = jumpForce_;

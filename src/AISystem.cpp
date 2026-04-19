@@ -1,8 +1,29 @@
+/**
+ * @file AISystem.cpp
+ * @brief Implementation of the AISystem for NPC behavior.
+ */
+
 #include "../include/AISystem.h"
 #include <cmath>
 #include "../include/ParticleSystem.h"
 #include "../include/HUD.h"
 
+/**
+ * @brief Updates AI behavior for all entities with AI components.
+ * 
+ * Handles state transitions between Idle, Chase, Attack, and Cooldown.
+ * Also performs proximity-based attacking and triggers visual/audio feedback.
+ * 
+ * @param dt Delta time for the current frame.
+ * @param ecs Reference to the ECS coordinator.
+ * @param entities List of all active entities.
+ * @param targetEntity The entity the AI should track (usually the player).
+ * @param audio Reference to the audio manager.
+ * @param sfxHit Sound buffer ID for successful hits.
+ * @param sfxAttempt Sound buffer ID for attack attempts.
+ * @param ps Reference to the particle system for hit effects.
+ * @param hud Reference to the HUD for spawning combat text.
+ */
 void AISystem::update(float dt, ECSCoordinator &ecs,
                       const std::vector<Entity> &entities, Entity targetEntity,
                       AudioManager &audio, uint32_t sfxHit,

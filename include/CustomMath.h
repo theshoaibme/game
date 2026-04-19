@@ -1,3 +1,8 @@
+/**
+ * @file CustomMath.h
+ * @brief Custom mathematical library for 3D graphics operations.
+ */
+
 #pragma once
 
 #include <cmath>
@@ -15,17 +20,30 @@
 #define glDeleteVertexArrays glDeleteVertexArraysAPPLE
 #endif
 
+/**
+ * @namespace math
+ * @brief Contains various mathematical structures and functions.
+ */
 namespace math {
 
+/**
+ * @struct Vec2
+ * @brief Simple 2D vector.
+ */
 struct Vec2 {
     float x, y;
     Vec2(float x = 0, float y = 0) : x(x), y(y) {}
 };
 
+/**
+ * @struct Vec4
+ * @brief 4D vector, often used for colors or homogeneous coordinates.
+ */
 struct Vec4 {
     float x, y, z, w;
     Vec4(float x = 0, float y = 0, float z = 0, float w = 0) : x(x), y(y), z(z), w(w) {}
     
+    /** @brief Linear interpolation between two Vec4 vectors. */
     static Vec4 lerp(const Vec4& a, const Vec4& b, float t) {
         return Vec4(
             a.x + (b.x - a.x) * t,
@@ -36,6 +54,10 @@ struct Vec4 {
     }
 };
 
+/**
+ * @struct Vec3
+ * @brief 3D vector for positions, directions, and scales.
+ */
 struct Vec3 {
     float x, y, z;
     Vec3(float x = 0, float y = 0, float z = 0) : x(x), y(y), z(z) {}
@@ -43,30 +65,40 @@ struct Vec3 {
     Vec3 operator-(const Vec3& rhs) const { return Vec3(x - rhs.x, y - rhs.y, z - rhs.z); }
     Vec3 operator*(float s) const { return Vec3(x * s, y * s, z * s); }
     
+    /** @return Magnitude of the vector. */
     static float length(const Vec3& v) { return std::sqrt(v.x*v.x + v.y*v.y + v.z*v.z); }
+    /** @return Unit vector in the same direction. */
     static Vec3 normalize(const Vec3& v) {
         float l = length(v);
         if (l < 0.0001f) return Vec3(0, 0, 0);
         return Vec3(v.x / l, v.y / l, v.z / l);
     }
+    /** @return Distance between two points in 3D space. */
     static float distance(const Vec3& a, const Vec3& b) {
         return length(a - b);
     }
 };
 
+/**
+ * @struct Mat4
+ * @brief 4x4 matrix for transformations, stored in column-major order.
+ */
 struct Mat4 {
-    float m[16]; // Column-major
+    float m[16]; /**< Matrix elements in column-major order. */
 
+    /** @brief Initializes an empty matrix. */
     Mat4() {
         for (int i = 0; i < 16; ++i) m[i] = 0;
     }
 
+    /** @return An identity matrix. */
     static Mat4 identity() {
         Mat4 res;
         res.m[0] = res.m[5] = res.m[10] = res.m[15] = 1.0f;
         return res;
     }
 
+    /** @brief Creates a translation matrix. */
     static Mat4 translate(const Vec3& v) {
         Mat4 res = identity();
         res.m[12] = v.x;
@@ -75,6 +107,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Creates a scaling matrix. */
     static Mat4 scale(const Vec3& v) {
         Mat4 res = identity();
         res.m[0] = v.x;
@@ -83,6 +116,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Creates a rotation matrix around a custom axis. */
     static Mat4 rotate(float angleDeg, const Vec3& axis) {
         Mat4 res = identity();
         float rad = angleDeg * (M_PI / 180.0f);
@@ -107,6 +141,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Creates a perspective projection matrix. */
     static Mat4 perspective(float fovDeg, float aspect, float near, float far) {
         Mat4 res;
         float f = 1.0f / std::tan(fovDeg * (M_PI / 180.0f) * 0.5f);
@@ -118,6 +153,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Creates a look-at view matrix. */
     static Mat4 lookAt(const Vec3& eye, const Vec3& center, const Vec3& up) {
         Vec3 f(center.x - eye.x, center.y - eye.y, center.z - eye.z);
         // Normalize f
@@ -148,6 +184,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Creates an orthographic projection matrix. */
     static Mat4 ortho(float left, float right, float bottom, float top, float near, float far) {
         Mat4 res = identity();
         res.m[0] = 2.0f / (right - left);
@@ -159,6 +196,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Matrix-Matrix multiplication. */
     Mat4 operator*(const Mat4& rhs) const {
         Mat4 res;
         for (int i = 0; i < 4; ++i) {
@@ -171,6 +209,7 @@ struct Mat4 {
         return res;
     }
 
+    /** @brief Matrix-Vector multiplication. */
     Vec4 operator*(const Vec4& v) const {
         return Vec4(
             m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12] * v.w,

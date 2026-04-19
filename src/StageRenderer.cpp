@@ -1,9 +1,18 @@
+/**
+ * @file StageRenderer.cpp
+ * @brief Implementation of the renderer for fixed stage elements.
+ */
+
 #include "StageRenderer.h"
 
+/** @brief Initializes the renderer with a stage texture atlas. */
 void StageRenderer::init(GLuint stageTexture) {
     stageTex_ = stageTexture;
 }
 
+/**
+ * @brief Renders ground tiles and background pillars.
+ */
 void StageRenderer::draw(SpriteBatcher& batcher) {
     if (stageTex_ == 0) return;
 

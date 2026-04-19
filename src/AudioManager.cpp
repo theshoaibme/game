@@ -1,3 +1,8 @@
+/**
+ * @file AudioManager.cpp
+ * @brief Implementation of the AudioManager using OpenAL.
+ */
+
 #include "AudioManager.h"
 
 #include <algorithm>
@@ -5,6 +10,9 @@
 #include <iostream>
 
 namespace {
+/**
+ * @brief Helper template to read little-endian values from a stream.
+ */
 template <typename T>
 T readLE(std::ifstream& file) {
     T value{};
@@ -13,6 +21,10 @@ T readLE(std::ifstream& file) {
 }
 }
 
+/**
+ * @brief Initializes OpenAL device and context.
+ * @return true if initialization succeeded.
+ */
 bool AudioManager::init() {
     device_ = alcOpenDevice(nullptr);
     if (!device_) {
@@ -28,6 +40,11 @@ bool AudioManager::init() {
     return true;
 }
 
+/**
+ * @brief Loads a WAV file into an OpenAL buffer and caches it.
+ * @param filename Path to the audio file.
+ * @return The OpenAL buffer ID.
+ */
 ALuint AudioManager::loadSound(const std::string& filename) {
     auto it = loadedBuffers_.find(filename);
     if (it != loadedBuffers_.end()) {
@@ -48,6 +65,10 @@ ALuint AudioManager::loadSound(const std::string& filename) {
     return buffer;
 }
 
+/**
+ * @brief Plays a sound buffer at a specific position.
+ * @return The OpenAL source ID created for playback.
+ */
 ALuint AudioManager::playSound(ALuint buffer, const math::Vec3& position, float volume, bool loop) {
     if (buffer == 0) {
         return 0;
@@ -65,10 +86,16 @@ ALuint AudioManager::playSound(ALuint buffer, const math::Vec3& position, float 
     return source;
 }
 
+/**
+ * @brief Plays a sound in 3D space with default settings.
+ */
 ALuint AudioManager::play3DSound(ALuint buffer, const math::Vec3& worldPosition) {
     return playSound(buffer, worldPosition, 1.0f, false);
 }
 
+/**
+ * @brief Updates the listener's spatial properties in the OpenAL engine.
+ */
 void AudioManager::updateListenerPosition(const math::Vec3& position, const math::Vec3& forward) {
     alListener3f(AL_POSITION, position.x, position.y, position.z);
 
@@ -79,6 +106,9 @@ void AudioManager::updateListenerPosition(const math::Vec3& position, const math
     alListenerfv(AL_ORIENTATION, orient);
 }
 
+/**
+ * @brief Stops all active sound sources and clears the active source list.
+ */
 void AudioManager::stopAll() {
     for (ALuint source : activeSources_) {
         alSourceStop(source);
@@ -87,6 +117,9 @@ void AudioManager::stopAll() {
     activeSources_.clear();
 }
 
+/**
+ * @brief Shuts down the audio system and cleans up all resources.
+ */
 void AudioManager::shutdown() {
     stopAll();
 
@@ -107,6 +140,9 @@ void AudioManager::shutdown() {
     }
 }
 
+/**
+ * @brief Internal helper to parse a WAV file into raw PCM samples.
+ */
 bool AudioManager::loadWavFile(const std::string& filename, WavData& outData) {
     std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) {

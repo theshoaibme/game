@@ -1,3 +1,8 @@
+/**
+ * @file Combat.cpp
+ * @brief Implementation of the Combat system including missiles and bombs.
+ */
+
 #include "Combat.h"
 
 #include <algorithm>
@@ -10,6 +15,9 @@ namespace {
 GLuint gMissileVAO = 0;
 GLuint gMissileVBO = 0;
 
+/**
+ * @brief [Internal] Lazily creates and initializes the missile mesh in OpenGL.
+ */
 void ensureMissileMesh() {
     if (gMissileVAO != 0) return;
 
@@ -41,6 +49,9 @@ void ensureMissileMesh() {
 }
 }  // namespace
 
+/**
+ * @brief Updates the missile position and lifetime.
+ */
 void Missile::update(float dt) {
     if (!active) return;
     velocity = math::Vec3::normalize(direction) * speed;
@@ -51,6 +62,7 @@ void Missile::update(float dt) {
     if (lifetime <= 0.0f) active = false;
 }
 
+/** @brief Renders the missile as a 3D prism. */
 void Missile::render() const {
     if (!active) return;
     ensureMissileMesh();
@@ -59,12 +71,18 @@ void Missile::render() const {
     glBindVertexArray(0);
 }
 
+/**
+ * @brief Updates the bomb's timer and triggers explosion on timeout.
+ */
 void Bomb::update(float dt, std::vector<Enemy>& enemies, Player& player) {
     if (!active || exploded) return;
     timer -= dt;
     if (timer <= 0.0f) explode(enemies, player);
 }
 
+/**
+ * @brief Triggers the explosion and deals damage to entities in range.
+ */
 void Bomb::explode(std::vector<Enemy>& enemies, Player& player) {
     if (exploded) return;
     exploded = true;
@@ -84,6 +102,7 @@ void Bomb::explode(std::vector<Enemy>& enemies, Player& player) {
     }
 }
 
+/** @brief Fires a new missile from a position in a given direction. */
 void CombatManager::fireMissile(const math::Vec3& from, const math::Vec3& direction) {
     Missile missile;
     missile.position = from;
@@ -94,6 +113,7 @@ void CombatManager::fireMissile(const math::Vec3& from, const math::Vec3& direct
     missiles_.push_back(missile);
 }
 
+/** @brief Places a new bomb at a specific world position. */
 void CombatManager::placeBomb(const math::Vec3& position) {
     Bomb bomb;
     bomb.position = position;
@@ -104,6 +124,7 @@ void CombatManager::placeBomb(const math::Vec3& position) {
     bombs_.push_back(bomb);
 }
 
+/** @brief Updates all active missiles and bombs. */
 void CombatManager::updateAll(float dt, std::vector<Enemy>& enemies, Player& player) {
     for (Missile& missile : missiles_) missile.update(dt);
     for (Bomb& bomb : bombs_) bomb.update(dt, enemies, player);

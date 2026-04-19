@@ -1,3 +1,8 @@
+/**
+ * @file ShaderProgram.cpp
+ * @brief Implementation of the GLSL shader program wrapper.
+ */
+
 #include "ShaderProgram.h"
 
 #include <fstream>
@@ -13,12 +18,20 @@
 #include <GL/glext.h>
 #endif
 
+/** @brief Destructor. Deletes the OpenGL program. */
 ShaderProgram::~ShaderProgram() {
     if (programId_ != 0) {
         glDeleteProgram(programId_);
     }
 }
 
+/**
+ * @brief Loads, compiles, and links a shader program from files.
+ * 
+ * @param vertPath Path to the vertex shader file.
+ * @param fragPath Path to the fragment shader file.
+ * @return true if successful.
+ */
 bool ShaderProgram::loadFromFile(const std::string& vertPath, const std::string& fragPath) {
     const std::string vertSrc = readTextFile(vertPath);
     const std::string fragSrc = readTextFile(fragPath);
@@ -63,27 +76,33 @@ bool ShaderProgram::loadFromFile(const std::string& vertPath, const std::string&
     return true;
 }
 
+/** @brief Activates the shader program for use. */
 void ShaderProgram::use() const {
     glUseProgram(programId_);
 }
 
+/** @brief Sets a 4x4 matrix uniform. */
 void ShaderProgram::setMat4(const std::string& name, const math::Mat4& value) const {
     glUniformMatrix4fv(glGetUniformLocation(programId_, name.c_str()), 1, GL_FALSE, value.m);
 }
 
+/** @brief Sets a 3D vector uniform. */
 void ShaderProgram::setVec3(const std::string& name, const math::Vec3& value) const {
     float v[3] = {value.x, value.y, value.z};
     glUniform3fv(glGetUniformLocation(programId_, name.c_str()), 1, v);
 }
 
+/** @brief Sets a floating point uniform. */
 void ShaderProgram::setFloat(const std::string& name, float value) const {
     glUniform1f(glGetUniformLocation(programId_, name.c_str()), value);
 }
 
+/** @brief Sets an integer uniform. */
 void ShaderProgram::setInt(const std::string& name, int value) const {
     glUniform1i(glGetUniformLocation(programId_, name.c_str()), value);
 }
 
+/** @brief [Internal] Compiles an individual shader stage. */
 bool ShaderProgram::compileShader(GLuint shaderId, const std::string& source, const char* stageName) const {
     const char* src = source.c_str();
     glShaderSource(shaderId, 1, &src, nullptr);
@@ -100,6 +119,7 @@ bool ShaderProgram::compileShader(GLuint shaderId, const std::string& source, co
     return true;
 }
 
+/** @brief [Internal] Helper to read a text file into a string. */
 std::string ShaderProgram::readTextFile(const std::string& path) const {
     std::ifstream file(path);
     if (!file.is_open()) {

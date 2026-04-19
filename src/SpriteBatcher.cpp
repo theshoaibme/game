@@ -1,6 +1,12 @@
+/**
+ * @file SpriteBatcher.cpp
+ * @brief Implementation of the optimized quad-based sprite rendering system.
+ */
+
 #include "SpriteBatcher.h"
 #include <iostream>
 
+/** @brief Initializes the batcher's VAO and VBO with a default quad. */
 bool SpriteBatcher::init() {
     // 1. Create a quad (2 triangles)
     // Coords: (-0.5, -0.5) to (0.5, 0.5)
@@ -53,18 +59,32 @@ bool SpriteBatcher::init() {
     return true;
 }
 
+/** @brief Begins a new rendering batch. */
 void SpriteBatcher::begin(const math::Mat4& projectionView) {
     viewProjMatrix_ = projectionView;
 }
 
+/** @brief [Placeholder] Ends the current rendering batch. */
 void SpriteBatcher::end() {
     // No-op
 }
 
+/** @brief Sets the rendering mode (Texture, Solid Color, etc.). */
 void SpriteBatcher::setMode(int mode) {
     uMode_ = mode;
 }
 
+/**
+ * @brief Submits a sprite for rendering.
+ * 
+ * @param texture OpenGL texture ID.
+ * @param position World space position.
+ * @param size Scale of the sprite.
+ * @param rotation Rotation in degrees.
+ * @param color RGBA color tint.
+ * @param uvRect Normalized UV coordinates [x, y, w, h].
+ * @param flipX Whether to flip horizontally.
+ */
 void SpriteBatcher::draw(GLuint texture, 
                          const math::Vec3& position, 
                          const math::Vec2& size, 

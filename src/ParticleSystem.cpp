@@ -1,16 +1,28 @@
+/**
+ * @file ParticleSystem.cpp
+ * @brief Implementation of the GPU-accelerated particle system.
+ */
+
 #include "ParticleSystem.h"
 
 #include <random>
 #include <algorithm>
 
+/** @brief Constructor. Allocates particle pool. */
 ParticleSystem::ParticleSystem() : particles_(kMaxParticles) {
 }
 
+/** @brief Destructor. Cleans up OpenGL buffers. */
 ParticleSystem::~ParticleSystem() {
     if (vbo_ != 0) glDeleteBuffers(1, &vbo_);
     if (vao_ != 0) glDeleteVertexArrays(1, &vao_);
 }
 
+/**
+ * @brief Spawns a fiery explosion effect at a world position.
+ * 
+ * @param position The center of the explosion.
+ */
 void ParticleSystem::spawnExplosion(const math::Vec3& position) {
     static std::mt19937 rng(std::random_device{}());
     std::uniform_real_distribution<float> velDist(-1.0f, 1.0f);
@@ -47,6 +59,12 @@ void ParticleSystem::spawnExplosion(const math::Vec3& position) {
     }
 }
 
+/**
+ * @brief Spawns blood-like red particles.
+ * 
+ * @param position Origin of the effect.
+ * @param direction Primary splatter direction.
+ */
 void ParticleSystem::spawnBlood(const math::Vec3& position, const math::Vec3& direction) {
     static std::mt19937 rng(std::random_device{}());
     std::uniform_real_distribution<float> velDist(-1.5f, 1.5f);
@@ -75,6 +93,12 @@ void ParticleSystem::spawnBlood(const math::Vec3& position, const math::Vec3& di
     }
 }
 
+/**
+ * @brief Spawns a localized flash/spark effect.
+ * 
+ * @param position Position of the spark.
+ * @param color Desired tint for the spark.
+ */
 void ParticleSystem::spawnHitSpark(const math::Vec3& position, const math::Vec3& color) {
     static std::mt19937 rng(std::random_device{}());
     std::uniform_real_distribution<float> velDist(-1.0f, 1.0f);
@@ -102,6 +126,11 @@ void ParticleSystem::spawnHitSpark(const math::Vec3& position, const math::Vec3&
     }
 }
 
+/**
+ * @brief Updates particle physics, aging, and lifecycle.
+ * 
+ * @param dt Delta time since last update.
+ */
 void ParticleSystem::update(float dt) {
     const math::Vec4 gray(0.35f, 0.35f, 0.35f, 0.0f);
 
@@ -134,6 +163,11 @@ void ParticleSystem::update(float dt) {
     }
 }
 
+/**
+ * @brief Batches and renders all active particles as GL_POINTS.
+ * 
+ * @param vp The combined View-Projection matrix.
+ */
 void ParticleSystem::render(const math::Mat4& vp) {
     struct GpuParticle {
         math::Vec3 pos;
@@ -166,6 +200,7 @@ void ParticleSystem::render(const math::Mat4& vp) {
     glBindVertexArray(0);
 }
 
+/** @brief Initializes VAO/VBO for particle rendering. */
 void ParticleSystem::initBuffers() {
     glGenVertexArrays(1, &vao_);
     glGenBuffers(1, &vbo_);

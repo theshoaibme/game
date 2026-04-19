@@ -1,3 +1,8 @@
+/**
+ * @file main.cpp
+ * @brief Entry point and GLUT event handling implementation.
+ */
+
 #ifndef GL_GLEXT_PROTOTYPES
 #define GL_GLEXT_PROTOTYPES 1
 #endif
@@ -12,12 +17,13 @@
 
 #include "../include/Game.h"
 
-// Global Game instance
+/** @brief Global Game instance. */
 Game gGame;
 
-// Timing
+/** @brief Global timing state. */
 auto lastTime = std::chrono::high_resolution_clock::now();
 
+/** @brief Primary GLUT display callback. Handles frame updates and rendering. */
 void display() {
   try {
     GLenum err;
@@ -54,8 +60,10 @@ void display() {
   }
 }
 
+/** @brief GLUT idle callback. Requests a screen redraw. */
 void idle() { glutPostRedisplay(); }
 
+/** @brief GLUT reshape callback. Handles window resizing and letterboxing logic. */
 void reshape(int w, int h) {
   float targetAspect = 16.0f / 9.0f;
   float currentAspect = (float)w / (float)h;
@@ -79,6 +87,7 @@ void reshape(int w, int h) {
   glViewport(viewX, viewY, viewW, viewH);
 }
 
+/** @brief GLUT keyboard callback for key presses. */
 void keyboard(unsigned char key, int /*x*/, int /*y*/) {
   if (key == 27) { // ESC
     exit(0);
@@ -86,22 +95,27 @@ void keyboard(unsigned char key, int /*x*/, int /*y*/) {
   gGame.handleInput(key, 1); // 1 for Press
 }
 
+/** @brief GLUT keyboard callback for key releases. */
 void keyboardUp(unsigned char key, int /*x*/, int /*y*/) {
   gGame.handleInput(key, 0); // 0 for Release
 }
 
+/** @brief GLUT special key callback (arrows, etc.) for presses. */
 void special(int key, int /*x*/, int /*y*/) {
   gGame.handleSpecialInput(key, 1);
 }
 
+/** @brief GLUT special key callback (arrows, etc.) for releases. */
 void specialUp(int key, int /*x*/, int /*y*/) {
   gGame.handleSpecialInput(key, 0);
 }
 
+/** @brief GLUT mouse callback for click events. */
 void mouse(int button, int state, int x, int y) {
   gGame.handleMouse(button, state, x, y);
 }
 
+/** @brief Main entry point. Initializes GLUT, OpenGL, and starts the game loop. */
 int main(int argc, char **argv) {
   // Check for display on Linux
 #ifndef __APPLE__

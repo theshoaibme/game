@@ -1,3 +1,8 @@
+/**
+ * @file HUD.cpp
+ * @brief Implementation of the Heads-Up Display rendering logic.
+ */
+
 #include "../include/HUD.h"
 #include <cmath>
 #ifdef __APPLE__
@@ -7,10 +12,12 @@
 #endif
 #include "ResourceManager.h"
 
+/** @brief Initializes the HUD with the given UI atlas texture. */
 void HUD::init(GLuint uiAtlas) {
     atlas_ = uiAtlas;
 }
 
+/** @brief Primary draw call for standard gameplay HUD elements. */
 void HUD::draw(SpriteBatcher& batcher, int health, int coins, float gameTime) {
     // 1. Draw Title (PIXEL PEAK DESCENT) - Top Left
     std::string title = LocalizationManager::getInstance().get("title");
@@ -26,6 +33,7 @@ void HUD::draw(SpriteBatcher& batcher, int health, int coins, float gameTime) {
     drawArmor(batcher);
 }
 
+/** @brief Draws the player's equipped armor slots. */
 void HUD::drawArmor(SpriteBatcher& batcher) {
     float x = 0.9f;
     float yStart = 0.9f;
@@ -47,10 +55,12 @@ void HUD::drawArmor(SpriteBatcher& batcher) {
     batcher.draw(atlas_, math::Vec3(x, yStart - 2 * spacing, 0), math::Vec2(0.06f, 0.06f), 0.0f, color, uvB);
 }
 
+/** @brief [Placeholder] Draws a stylized UI panel background. */
 void HUD::drawPanel(SpriteBatcher& /*batcher*/, float /*x*/, float /*y*/, float /*w*/, float /*h*/) {
     // TODO: Draw border corners from atlas Row 5
 }
 
+/** @brief Draws heart icons representing player health. */
 void HUD::drawHearts(SpriteBatcher& batcher, int health, float time) {
     float xStart = 0.05f;
     float y = 0.9f;
@@ -74,6 +84,7 @@ void HUD::drawHearts(SpriteBatcher& batcher, int health, float time) {
     }
 }
 
+/** @brief Draws coin counter and animated coin icon. */
 void HUD::drawCoins(SpriteBatcher& batcher, int coins, float time) {
     float x = 0.05f;
     float y = 0.84f;
@@ -92,6 +103,7 @@ void HUD::drawCoins(SpriteBatcher& batcher, int coins, float time) {
     drawString(batcher, x + 0.05f, y, coinStr, 1.0f);
 }
 
+/** @brief Renders a string using the pixel font from the UI atlas. */
 void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string& text, float scale) {
     float cursorX = x;
     for (char c : text) {
@@ -120,11 +132,12 @@ void HUD::drawString(SpriteBatcher& batcher, float x, float y, const std::string
     }
 }
 
-
+/** @brief Spawns a new floating text element at a world position. */
 void HUD::spawnCombatText(const math::Vec3& worldPos, const std::string& text, const math::Vec4& color) {
     combatTexts_.push_back({worldPos, text, color, 1.0f, 2.5f});
 }
 
+/** @brief Updates the lifecycle and movement of combat text elements. */
 void HUD::update(float dt) {
     for (auto it = combatTexts_.begin(); it != combatTexts_.end(); ) {
         it->life -= dt;
@@ -138,6 +151,7 @@ void HUD::update(float dt) {
     }
 }
 
+/** @brief Draws floating combat texts projected from world space to screen space. */
 void HUD::drawCombatTexts(SpriteBatcher& batcher, const math::Mat4& viewProj) {
     for (const auto& ct : combatTexts_) {
         // Simple projection: world to screen-ish HUD space
@@ -156,6 +170,7 @@ void HUD::drawCombatTexts(SpriteBatcher& batcher, const math::Mat4& viewProj) {
     }
 }
 
+/** @brief Main HUD render call. Handles both standard HUD and menu overlays. */
 void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, GameState state) {
     bool playerAlive = ecs.hasComponent<HealthComponent>(player) && ecs.getComponent<HealthComponent>(player).isAlive;
     bool enemyAlive = ecs.hasComponent<HealthComponent>(enemy) && ecs.getComponent<HealthComponent>(enemy).isAlive;
@@ -393,6 +408,7 @@ void HUD::render(ECSCoordinator& ecs, Entity player, Entity enemy, int round, Ga
     glEnable(GL_DEPTH_TEST);
 }
 
+/** @brief Handles mouse input for UI button interactions. */
 int HUD::handleMouse(int button, int state, int x, int y, int windowWidth, int windowHeight, ECSCoordinator& ecs, Entity player, GameState gameState) {
     if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
         // 1. Calculate Viewport Transform (matches main.cpp reshape)

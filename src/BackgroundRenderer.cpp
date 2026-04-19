@@ -1,16 +1,26 @@
+/**
+ * @file BackgroundRenderer.cpp
+ * @brief Implementation of the BackgroundRenderer for parallax backgrounds.
+ */
+
 #include "../include/BackgroundRenderer.h"
 #include "../include/ResourceManager.h"
 #include <iostream>
 #include <cmath>
 
+/** @brief Constructor. */
 BackgroundRenderer::BackgroundRenderer() 
     : parallaxScale_(0.5f), initialized_(false) {
 }
 
+/** @brief Destructor. */
 BackgroundRenderer::~BackgroundRenderer() {
     cleanup();
 }
 
+/**
+ * @brief Initializes the background renderer by loading multiple texture layers.
+ */
 bool BackgroundRenderer::init(const std::vector<const char*>& texturePaths) {
     ResourceManager& rm = ResourceManager::getInstance();
     
@@ -33,6 +43,11 @@ bool BackgroundRenderer::init(const std::vector<const char*>& texturePaths) {
     return true;
 }
 
+/**
+ * @brief Draws the background layers with parallax scrolling effect.
+ * 
+ * Each layer scrolls at a different speed relative to the camera to simulate depth.
+ */
 void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPos) {
     if (!initialized_ || bgTextures_.empty()) {
         return;
@@ -67,10 +82,16 @@ void BackgroundRenderer::draw(SpriteBatcher& batcher, const math::Vec2& cameraPo
     batcher.setViewProjection(originalVP);
 }
 
+/**
+ * @brief Sets the global scale factor for the parallax effect.
+ */
 void BackgroundRenderer::setParallaxScale(float scale) {
     parallaxScale_ = scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale);
 }
 
+/**
+ * @brief Clears all background textures and resets initialization state.
+ */
 void BackgroundRenderer::cleanup() {
     bgTextures_.clear();
     initialized_ = false;

@@ -1,3 +1,8 @@
+/**
+ * @file ResourceManager.cpp
+ * @brief Implementation of the singleton resource management system.
+ */
+
 #include "ResourceManager.h"
 #ifdef __APPLE__
 #include <GLUT/glut.h>
@@ -11,11 +16,19 @@
 #include "stb_image.h"
 #endif
 
+/** @return The global ResourceManager instance. */
 ResourceManager& ResourceManager::getInstance() {
     static ResourceManager instance;
     return instance;
 }
 
+/**
+ * @brief Loads a texture from file and registers it under a name.
+ * 
+ * @param file Path to the image file.
+ * @param name Unique identifier for the texture.
+ * @return The OpenGL texture handle.
+ */
 GLuint ResourceManager::loadTexture(const char* file, const std::string& name) {
     int width, height, nrChannels;
     unsigned char* data = stbi_load(file, &width, &height, &nrChannels, 0);
@@ -45,11 +58,13 @@ GLuint ResourceManager::loadTexture(const char* file, const std::string& name) {
     return texture;
 }
 
+/** @return The texture handle associated with a name, or 0 if not found. */
 GLuint ResourceManager::getTexture(const std::string& name) {
     if (textures_.find(name) == textures_.end()) return 0;
     return textures_[name];
 }
 
+/** @brief Deletes all loaded textures and clears the registry. */
 void ResourceManager::clear() {
     for (auto const& [name, tex] : textures_) {
         glDeleteTextures(1, &tex);

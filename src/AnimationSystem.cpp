@@ -1,3 +1,8 @@
+/**
+ * @file AnimationSystem.cpp
+ * @brief Implementation of the AnimationSystem for sprite and skeletal animations.
+ */
+
 #include "../include/AnimationSystem.h"
 #include "../include/Components.h"
 #include <algorithm>
@@ -9,6 +14,16 @@
 #include <GL/glut.h>
 #endif
 
+/**
+ * @brief Updates the animation state and texture names for all applicable entities.
+ * 
+ * Determines whether to play idle, run, jump, or attack animations based on
+ * entity state (velocity, combat status, etc.). Also handles sprite flipping.
+ * 
+ * @param dt Delta time for the current frame.
+ * @param ecs Reference to the ECS coordinator.
+ * @param entities List of active entities.
+ */
 void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<Entity>& entities) {
     for (Entity entity : entities) {
         if (!ecs.hasComponent<SpriteComponent>(entity)) continue;
@@ -89,6 +104,9 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
     }
 }
 
+/**
+ * @brief [Placeholder] Logic for triggering a specific animation clip.
+ */
 void AnimationSystem::playClip(Entity entity, const std::string& clipName) {
     (void)entity; (void)clipName;
 }
