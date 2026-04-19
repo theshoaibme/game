@@ -60,7 +60,10 @@ GLuint ResourceManager::loadTexture(const char* file, const std::string& name) {
 
 /** @return The texture handle associated with a name, or 0 if not found. */
 GLuint ResourceManager::getTexture(const std::string& name) {
-    if (textures_.find(name) == textures_.end()) return 0;
+    if (textures_.find(name) == textures_.end()) {
+        std::cerr << "TEXTURE NOT FOUND: " << name << std::endl;
+        return 0;
+    }
     return textures_[name];
 }
 

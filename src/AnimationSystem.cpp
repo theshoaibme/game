@@ -60,6 +60,18 @@ void AnimationSystem::update(float dt, ECSCoordinator& ecs, const std::vector<En
                     int frame = std::min(5, (int)(progress * 5.0f) + 1);
                     sprite.textureName = prefix + "_kick_" + std::to_string(frame) + suffix;
                     handledByCombat = true;
+                } else if (combat.activeAttack == AttackType::Punch) {
+                    if (prefix == "hero") {
+                        // We only have 1 frame for punch right now
+                        sprite.textureName = prefix + "_punch_1" + suffix;
+                        handledByCombat = true;
+                    } else {
+                        // Fallback to kick for enemy
+                        float progress = 1.0f - (combat.attackTimer / combat.attackDuration);
+                        int frame = std::min(5, (int)(progress * 5.0f) + 1);
+                        sprite.textureName = prefix + "_kick_" + std::to_string(frame) + suffix;
+                        handledByCombat = true;
+                    }
                 }
 
                 if (combat.attackTimer <= 0.0f) {

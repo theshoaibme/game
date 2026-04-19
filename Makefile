@@ -1,9 +1,9 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude -I/usr/local/include -I/opt/homebrew/include -DGL_SILENCE_DEPRECATION
+CXXFLAGS = -std=c++17 -O2 -g -fsanitize=address -Wall -Wextra -Iinclude -I/usr/local/include -I/opt/homebrew/include -DGL_SILENCE_DEPRECATION
 ifeq ($(shell uname), Darwin)
-    LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL -L/usr/local/lib -L/opt/homebrew/lib
+    LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL -L/usr/local/lib -L/opt/homebrew/lib -fsanitize=address
 else
-    LDFLAGS = -lglut -lGL -lGLU -lopenal
+    LDFLAGS = -lglut -lGL -lGLU -lopenal -fsanitize=address
 endif
 
 SRC_DIR = src

@@ -104,5 +104,59 @@ make -j
 
 
 
-# //To run the human jusst:
-g++ human.cpp -o human -lGL -lGLU -lglut -lm && ./human
+## 🧠 Algorithms & Logic / অ্যালগরিদম ও লজিক
+
+ShadowStrike uses several core algorithms to ensure smooth performance and realistic interactions.
+
+### 1. Euler Integration (Physics) / অয়লার ইন্টিগ্রেশন (ফিজিক্স)
+- **English**: Used for character movement and gravity. It calculates velocity and position updates every frame based on delta time (`dt`).
+- **Bangla**: এটি ক্যারেক্টারের চলাফেরা এবং মাধ্যাকর্ষণ নিয়ন্ত্রণের জন্য ব্যবহার করা হয়েছে। প্রতি ফ্রেমের সময়ে বেগের সাথে ত্বরণ এবং অবস্থানের সাথে বেগকে যোগ করে মুভমেন্ট ক্যালকুলেট করা হয়।
+
+### 2. Procedural Sine Wave Animation / প্রোসিডুরাল সাইন ওয়েভ অ্যানিমেশন
+- **English**: Powering the `human.cpp` demo, it uses trigonometric functions (`sinf`) to create smooth, oscillating limb movements without pre-recorded animations.
+- **Bangla**: এটি `human.cpp` ডেমোতে হাঁটার অ্যানিমেশন তৈরি করতে ব্যবহার করা হয়েছে। সাইন ওয়েভ ফাংশন ব্যবহার করে হাত এবং পায়ের দোলন তৈরি করা হয়, যা দেখতে অত্যন্ত বাস্তবসম্মত।
+
+### 3. AABB Collision Detection / AABB কলিশন ডিটেকশন
+- **English**: A 1D Axis-Aligned Bounding Box check is used for hit detection during combat, ensuring fast and efficient range calculations.
+- **Bangla**: গেমের কমব্যাট বা আঘাত করার লজিক এটি দিয়ে নিয়ন্ত্রিত হয়। এটি প্লেয়ার এবং শত্রুর মধ্যবর্তী দূরত্ব চেক করে অত্যন্ত দ্রুত রেজাল্ট প্রদান করে।
+
+### 4. Sprite Batching / স্প্রাইট ব্যাচিং
+- **English**: Optimizes rendering by grouping multiple draw calls into a single GPU command, significantly boosting FPS.
+- **Bangla**: এটি রেন্ডারিং অপ্টিমাইজেশনের জন্য ব্যবহার করা হয়েছে। প্রতিটি ছবি আলাদাভাবে ড্র না করে একসাথে জিপিইউতে পাঠিয়ে গেমের পারফরম্যান্স বৃদ্ধি করা হয়।
+
+### 5. Finite State Machine (AI) / স্টেট মেশিন (এআই লজিক)
+- **English**: Manages enemy AI states (Idle, Chase, Attack, Cooldown) for predictable yet challenging behavior.
+- **Bangla**: শত্রুর বুদ্ধিমত্তা বা AI নিয়ন্ত্রণের জন্য এটি ব্যবহার করা হয়েছে। এটি শত্রুর আচরণকে কিছু নির্দিষ্ট অবস্থায় ভাগ করে লজিক ম্যানেজ করা সহজ করে।
+
+---
+
+## 🏃 Running the Demos
+
+### Main Game (ShadowStrike)
+```bash
+cmake -S . -B build
+cmake --build build
+./build/battle_arena
+```
+
+### Human Animation Prototype (`human.cpp`)
+This is a standalone procedural animation demo using GLUT.
+```bash
+g++ human.cpp -o human -lGL -lGLU -lglut -lm
+./human
+```
+
+---
+
+## 📜 Project Structure
+
+- `/src`: Core implementation logic.
+- `/include`: Header definitions and ECS components.
+- `/assets`: High-resolution character sprites and textures.
+- `/music`: Background music and combat SFX.
+- `/shaders`: GLSL shaders for modern rendering.
+
+---
+
+## 🤝 Contributing
+Feel free to fork this repository and submit pull requests for new features or bug fixes!
