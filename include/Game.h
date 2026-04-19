@@ -19,7 +19,6 @@
 #include "SkeletonSystem.h"
 #include "CustomMath.h"
 #include "ParallaxSystem.h"
-#include "StageRenderer.h"
 #include "BackgroundRenderer.h"
 #include "HUD.h"
 #include "AudioManager.h"
@@ -57,7 +56,6 @@ private:
     AISystem aiSystem_;
     SkeletonSystem skelSystem_;
     ParallaxSystem parallaxSystem_;
-    StageRenderer stageRenderer_;
     BackgroundRenderer backgroundRenderer_;
     ParticleSystem particleSystem_;
     std::unique_ptr<ShaderProgram> mainShader_;

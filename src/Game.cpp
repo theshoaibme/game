@@ -496,38 +496,7 @@ void Game::renderWorld() {
   // Render Particles
   particleSystem_.render(projection * view);
 
-  // 3. Health Percentages (2D Overlay)
-  if (state_ == GameState::Playing) {
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    glOrtho(0, 1280, 0, 720, -1, 1);
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
-    
-    glColor3f(1.0f, 1.0f, 1.0f);
-    for (Entity i = 0; i < MAX_ENTITIES; ++i) {
-        if (ecs_.hasComponent<TransformComponent>(i) && ecs_.hasComponent<HealthComponent>(i)) {
-            auto &health = ecs_.getComponent<HealthComponent>(i);
-            if (!health.isAlive) continue;
-            
-            // Convert world to screen roughly (fixed camera center)
-            auto &trans = ecs_.getComponent<TransformComponent>(i);
-            float screenX = 640.0f + (trans.position.x * 16.5f); // Approximation for 1280 width
-            float screenY = 360.0f + (trans.position.y * 16.5f) + (trans.scale.y * 11.0f);
-            
-            std::string hStr = std::to_string((int)health.currentHealth) + " / " + std::to_string((int)health.maxHealth);
-            glRasterPos2f(screenX - (hStr.length() * 4), screenY);
-            for (char c : hStr) glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, c);
-        }
-    }
-    
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
-  }
+
 
   glEnable(GL_DEPTH_TEST);
   

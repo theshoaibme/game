@@ -1,11 +1,13 @@
 #pragma once
-
+#define GL_GLEXT_PROTOTYPES 1
 #include <vector>
 
 #ifdef __APPLE__
 #include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
 #else
 #include <GL/gl.h>
+#include <GL/glext.h>
 #endif
 
 #include "CustomMath.h"

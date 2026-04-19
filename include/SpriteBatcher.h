@@ -1,14 +1,13 @@
 #pragma once
+#define GL_GLEXT_PROTOTYPES 1
 #ifdef __APPLE__
 #include <GLUT/glut.h>
-#else
-#include <GL/gl.h>
-#include <GL/glext.h>
-#ifdef __APPLE__
-#include <GLUT/glut.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
 #else
 #include <GL/glut.h>
-#endif
+#include <GL/gl.h>
+#include <GL/glext.h>
 #endif
 #include <string>
 #include <vector>

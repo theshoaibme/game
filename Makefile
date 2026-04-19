@@ -3,7 +3,7 @@ CXXFLAGS = -std=c++17 -O2 -Wall -Wextra -Iinclude -I/usr/local/include -I/opt/ho
 ifeq ($(shell uname), Darwin)
     LDFLAGS = -framework GLUT -framework OpenGL -framework OpenAL -L/usr/local/lib -L/opt/homebrew/lib
 else
-    LDFLAGS = -lglut -lGL -lGLU -lGLEW
+    LDFLAGS = -lglut -lGL -lGLU -lopenal
 endif
 
 SRC_DIR = src
