@@ -7,13 +7,13 @@
 #include <cmath>
 #include <utility>
 
-// Structure for 2D points
+// Simple 2D point structure
 struct Vec2 { float x, y; };
 
 // Global Variables
-static const int WIN_W = 900, WIN_H = 520;       // Window size
-static float charX = 0.0f;                       // Character X position
-static float phase = 0.0f;                       // Walking animation phase
+static const int WIN_W = 900, WIN_H = 520;       // Set window width and height
+static float charX = 0.0f;                       // Character's horizontal position
+static float phase = 0.0f;                       // Current step in the walk animation
 static bool moving = false;                      // Walking state
 static bool keyLeft = false, keyRight = false;   // Input states
 static int dir = 1;                              // Facing direction (1 = Right, -1 = Left)
@@ -22,12 +22,12 @@ static int lastMs = 0;                           // Timer for animation
 static const float WALK_SPEED = 1.8f;            // Movement speed
 static const float WALK_RATE = 5.0f;             // Limb swing speed
 
-// Set current drawing color (RGBA)
+// Helper function to set colors easily
 static void setColor(float r, float g, float b, float a = 1.0f) { 
     glColor4f(r, g, b, a); 
 }
 
-// Draw a solid circle using GL_TRIANGLE_FAN
+// Function to draw a filled circle
 static void fillCircle(float cx, float cy, float r, int segs = 36) {
     glBegin(GL_TRIANGLE_FAN);
     glVertex2f(cx, cy); 
@@ -38,7 +38,7 @@ static void fillCircle(float cx, float cy, float r, int segs = 36) {
     glEnd();
 }
 
-// Draw a rounded bone segment (used for arms/legs)
+// Function to draw a rounded limb or bone
 static void capsule(Vec2 p1, Vec2 p2, float r) {
     float dx = p2.x - p1.x;
     float dy = p2.y - p1.y;
@@ -67,7 +67,7 @@ static void capsule(Vec2 p1, Vec2 p2, float r) {
     fillCircle(p2.x, p2.y, r);
 }
 
-// Draw a quadrilateral with tapered sides (used for torso)
+// Function to draw the character's torso
 static void taperQuad(Vec2 b, float bw, Vec2 t, float tw) {
     glBegin(GL_QUADS);
     glVertex2f(b.x - bw, b.y); 
@@ -77,7 +77,7 @@ static void taperQuad(Vec2 b, float bw, Vec2 t, float tw) {
     glEnd();
 }
 
-// Draw the full human character based on animation phase
+// Main function to draw the human body parts
 static void drawFigure(float ph, float air) {
     // Body part vertical positions
     const float HIP_Y=0.70f, SH_Y=1.18f, NK_Y=1.28f, HD_Y=1.48f;
@@ -170,7 +170,7 @@ static void drawFigure(float ph, float air) {
     capsule(fElbow, fHand, RF);       
 }
 
-// Render the entire scene
+// Main display function to render the scene
 static void display() {
     // Clear screen
     glClearColor(0.86f, 0.84f, 0.80f, 1.0f);
@@ -232,7 +232,7 @@ static void display() {
     glutSwapBuffers();
 }
 
-// Fixed timestep game loop updates
+// Timer function to update physics and animation
 static void timer(int) {
     int now = glutGet(GLUT_ELAPSED_TIME);
     float dt = (now - lastMs) / 1000.0f;
@@ -299,7 +299,7 @@ static void reshape(int w, int h) {
     glLoadIdentity();
 }
 
-// Entry point
+// Program entry point
 int main(int argc, char** argv) {
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_MULTISAMPLE);
