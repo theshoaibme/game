@@ -3,7 +3,11 @@
  * Compile: g++ human.cpp -o human -lGL -lGLU -lglut -lm
  * Controls: LEFT/RIGHT (Walk), ESC (Quit)
  */
+#ifdef __APPLE__
+#include <GLUT/glut.h>
+#else
 #include <GL/glut.h>
+#endif
 #include <cmath>
 #include <utility>
 
