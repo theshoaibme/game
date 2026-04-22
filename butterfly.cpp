@@ -6,10 +6,12 @@
 
 void display()
 {
+    // This function handles the butterfly rendering using OpenGL primitives.
     glClear(GL_COLOR_BUFFER_BIT);
 
     glLineWidth(3);
 
+    // Draw the lower left wing section
     glColor3f(0.6, 0.2, 0.2); 
     glBegin(GL_TRIANGLES);
     glVertex2i(100, 0);
@@ -17,6 +19,7 @@ void display()
     glVertex2i(120, 80);
     glEnd();
 
+    // Draw the lower right wing section
     glColor3f(0.6, 0.2, 0.2);
     glBegin(GL_TRIANGLES);
     glVertex2i(300, 0);
@@ -24,6 +27,7 @@ void display()
     glVertex2i(280, 80);
     glEnd();
 
+    // Draw the middle left wing layer
     glColor3f(0.9, 0.2, 0.2); 
     glBegin(GL_TRIANGLES);
     glVertex2i(140, 50);
@@ -31,6 +35,7 @@ void display()
     glVertex2i(155, 180);
     glEnd();
 
+    // Draw the middle right wing layer
     glColor3f(0.9, 0.2, 0.2);
     glBegin(GL_TRIANGLES);
     glVertex2i(260, 50);
@@ -38,6 +43,7 @@ void display()
     glVertex2i(245, 180);
     glEnd();
 
+    // Draw the deep blue wing accents on the left
     glColor3f(0.1, 0.3, 0.8); // Deeper blue
     glBegin(GL_TRIANGLES);
     glVertex2i(140, 50);
@@ -45,6 +51,7 @@ void display()
     glVertex2i(155, 180);
     glEnd();
 
+    // Draw the deep blue wing accents on the right
     glColor3f(0.1, 0.3, 0.8);
     glBegin(GL_TRIANGLES);
     glVertex2i(260, 50);
@@ -52,6 +59,7 @@ void display()
     glVertex2i(330, 160);
     glEnd();
 
+    // Draw the purple wing borders on the left
     glColor3f(0.6, 0.3, 0.7); // Richer purple
     glBegin(GL_TRIANGLES);
     glVertex2i(155, 180);
@@ -59,6 +67,7 @@ void display()
     glVertex2i(80, 200);
     glEnd();
 
+    // Draw the purple wing borders on the right
     glColor3f(0.6, 0.3, 0.7);
     glBegin(GL_TRIANGLES);
     glVertex2i(245, 180);
@@ -66,6 +75,7 @@ void display()
     glVertex2i(320, 200);
     glEnd();
 
+    // Draw the green wing tops on the left
     glColor3f(0.1, 0.8, 0.2); // Vibrant green
     glBegin(GL_TRIANGLES);
     glVertex2i(155, 180);
@@ -73,6 +83,7 @@ void display()
     glVertex2i(180, 250);
     glEnd();
 
+    // Draw the green wing tops on the right
     glColor3f(0.1, 0.8, 0.2);
     glBegin(GL_TRIANGLES);
     glVertex2i(245, 180);
@@ -80,6 +91,7 @@ void display()
     glVertex2i(220, 250);
     glEnd();
 
+    // Draw the forest green details on the left wing
     glColor3f(0.15, 0.5, 0.15); // Forest green
     glBegin(GL_TRIANGLES);
     glVertex2i(190, 220);
@@ -87,6 +99,7 @@ void display()
     glVertex2i(180, 250);
     glEnd();
 
+    // Draw the forest green details on the right wing
     glColor3f(0.15, 0.5, 0.15);
     glBegin(GL_TRIANGLES);
     glVertex2i(210, 220);
@@ -94,6 +107,7 @@ void display()
     glVertex2i(220, 250);
     glEnd();
 
+    // Draw the central body section (left half)
     glColor3f(0.95, 0.3, 0.3); // Bright red
     glBegin(GL_TRIANGLES);
     glVertex2i(200, 280);
@@ -101,6 +115,7 @@ void display()
     glVertex2i(200, 100);
     glEnd();
 
+    // Draw the central body section (right half)
     glColor3f(0.1, 0.3, 0.8); // Deep blue
     glBegin(GL_TRIANGLES);
     glVertex2i(200, 280);
@@ -108,6 +123,7 @@ void display()
     glVertex2i(200, 100);
     glEnd();
 
+    // Draw the outer wing extensions
     glColor3f(0.9, 0.4, 0.2);  
     glBegin(GL_TRIANGLES);
     glVertex2i(180, 250);
@@ -121,6 +137,7 @@ void display()
     glVertex2i(320, 200);
     glEnd();
 
+    // Draw the golden yellow highlights on the left wing
     glColor3f(1.0, 0.7, 0.2); // Golden yellow
     glBegin(GL_TRIANGLES);
     glVertex2i(80, 200);
@@ -134,6 +151,7 @@ void display()
     glVertex2i(350, 200);
     glEnd();
 
+    // Draw the orange edge highlights
     glColor3f(1.0, 0.5, 0.1);
     glBegin(GL_TRIANGLES);
     glVertex2i(80, 200);
@@ -147,6 +165,7 @@ void display()
     glVertex2i(350, 200);
     glEnd();
 
+    // Draw the outer red wing edges
     glColor3f(0.9, 0.25, 0.15);
     glBegin(GL_TRIANGLES);
     glVertex2i(70, 300);
@@ -160,6 +179,7 @@ void display()
     glVertex2i(390, 240);
     glEnd();
 
+    // Draw the sky blue wing tips
     glColor3f(0.1, 0.6, 0.9); 
     glBegin(GL_TRIANGLES);
     glVertex2i(70, 300);
@@ -173,6 +193,7 @@ void display()
     glVertex2i(400, 300);
     glEnd();
 
+    // Draw the cyan far-wing tips
     glColor3f(0.3, 0.8, 0.7);
     glBegin(GL_TRIANGLES);
     glVertex2i(0, 300);
